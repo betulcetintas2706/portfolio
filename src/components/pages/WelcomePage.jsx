@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { personalInfo } from '../../data/portfolioData';
 // "Hi" types itself out in different languages: English, Turkish, Arabic, French and more.
 const HELLOS = [
@@ -14,40 +14,28 @@ const HELLOS = [
 
 function Greeting() {
   const [i, setI] = useState(0);
-  const [prev, setPrev] = useState(null);
-  const [w, setW] = useState(null);
-  const [ready, setReady] = useState(false);
-  const ghost = useRef(null);
-
-  // Measure the current word so the slot width changes smoothly
-  useLayoutEffect(() => {
-    if (ghost.current) setW(Math.ceil(ghost.current.getBoundingClientRect().width) + 6);
-  }, [i]);
+  const [n, setN] = useState([...HELLOS[0].w].length); // starts fully typed, so a refresh shows "Hi" right away
+  const [del, setDel] = useState(false);
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    const r = requestAnimationFrame(() => setReady(true));
-    const onResize = () => ghost.current && setW(Math.ceil(ghost.current.getBoundingClientRect().width) + 6);
-    window.addEventListener('resize', onResize);
-    document.fonts?.ready.then(onResize);
-    return () => { cancelAnimationFrame(r); window.removeEventListener('resize', onResize); };
-  }, []);
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setPrev(i);
-      setI((i + 1) % HELLOS.length);
-    }, i === 0 ? 3200 : 2200);
+    const len = [...HELLOS[i].w].length;
+    let t;
+    if (reduce) {
+      t = setTimeout(() => { const j = (i + 1) % HELLOS.length; setI(j); setN([...HELLOS[j].w].length); }, 2400);
+    } else if (!del && n < len) t = setTimeout(() => setN(n + 1), 120);
+    else if (!del) t = setTimeout(() => setDel(true), i === 0 ? 2800 : 1700);
+    else if (n > 0) t = setTimeout(() => setN(n - 1), 70);
+    else t = setTimeout(() => { setDel(false); setI((i + 1) % HELLOS.length); }, 300);
     return () => clearTimeout(t);
-  }, [i]);
+  }, [i, n, del, reduce]);
 
   const h = HELLOS[i];
+  const typing = !reduce && (del || n < [...h.w].length);
   return (
-    <span className={'hello' + (ready ? ' ready' : '')} style={w ? { width: w } : undefined} aria-label="Hi">
-      <span className="hello-ghost" ref={ghost} lang={h.lang} aria-hidden="true">{h.w}</span>
-      {prev !== null && prev !== i && (
-        <span key={`out-${prev}-${i}`} className="hello-word out" lang={HELLOS[prev].lang} aria-hidden="true">{HELLOS[prev].w}</span>
-      )}
-      <span key={`in-${i}`} className={'hello-word' + (prev !== null ? ' in' : '')} lang={h.lang} aria-hidden="true">{h.w}</span>
+    <span className="hello" aria-label="Hi">
+      <span className="hello-word" lang={h.lang} aria-hidden="true">{[...h.w].slice(0, n).join('')}</span>
+      <span className={'hello-caret' + (typing ? ' solid' : '')} aria-hidden="true" />
     </span>
   );
 }

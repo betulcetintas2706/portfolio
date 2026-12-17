@@ -3231,21 +3231,15 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
 /* Simple view: download résumé button */
 .simple-hero-links a.dl { background: #e2c069; color: #3a0e1c; font-weight: 700; }
 .simple-hero-links a.dl:hover { background: #d4ad4f; }
-/* Welcome: "Hi" in different languages (smooth flip, no wrapping) */
+/* Welcome: "Hi" typed in different languages. Fixed height, no wrapping, caret stays on the line */
 .hero-title { white-space: nowrap; }
-.hero-title .hello { position: relative; display: inline-block; vertical-align: bottom; height: 1.2em; line-height: 1.2em; overflow: hidden;
+.hero-title .hello { display: inline-flex; align-items: center; height: 1.2em; line-height: 1.2em; vertical-align: bottom; white-space: nowrap;
   color: inherit; font-style: normal; font-family: inherit; font-weight: inherit; }
-.hero-title .hello.ready { transition: width 0.45s cubic-bezier(.2,.8,.2,1); }
-.hero-title .hello-word, .hero-title .hello-ghost { position: absolute; right: 0; top: 0; white-space: nowrap; height: 1.2em; line-height: 1.2em;
+.hero-title .hello-word { display: inline-block; height: 1.2em; line-height: 1.2em; unicode-bidi: isolate; padding-left: 2px;
   color: inherit; font-style: normal; font-family: inherit; font-weight: inherit; }
-.hero-title .hello-ghost { visibility: hidden; }
-.hero-title .hello-word.in { animation: helloIn 0.5s cubic-bezier(.2,.8,.2,1) both; }
-.hero-title .hello-word.out { animation: helloOut 0.4s ease both; }
-@keyframes helloIn { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes helloOut { from { transform: none; opacity: 1; } to { transform: translateY(-70%); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .hero-title .hello.ready { transition: none; }
-  .hero-title .hello-word.in, .hero-title .hello-word.out { animation: none; }
-  .hero-title .hello-word.out { display: none; }
-}
+.hero-title .hello-caret { display: inline-block; flex: none; width: 3px; height: 0.9em; margin-left: 3px; border-radius: 2px;
+  background: #b8913a; animation: helloBlink 1s steps(1) infinite; }
+.hero-title .hello-caret.solid { animation: none; }
+@keyframes helloBlink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-title .hello-caret { display: none; } }
 @media (max-width: 520px) { .hero-title { font-size: clamp(22px, 7vw, 36px); } }
