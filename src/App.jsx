@@ -8,6 +8,7 @@ import Dock from './components/Dock';
 import DesktopWidgets from './components/DesktopWidgets';
 import Stickers from './components/Stickers';
 import SimpleView from './components/SimpleView';
+import { track } from './lib/track';
 import Tour from './components/Tour';
 import Terminal from './components/Terminal';
 import MobileHome from './components/MobileHome';
@@ -36,6 +37,7 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem('view', simple ? 'simple' : 'desktop'); } catch { /* ignore */ }
     document.body.classList.toggle('simple-mode', simple);
+    track(simple ? 'view/simple' : 'view/desktop');
   }, [simple]);
 
   useEffect(() => {
@@ -82,6 +84,7 @@ export default function App() {
   }, []);
 
   const showPage = (name) => {
+    if (name) track(`page/${name}`);
     setActivePage(name);
     setMinimized(false);
     if (windowBodyRef.current && name) {

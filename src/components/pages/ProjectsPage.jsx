@@ -3,6 +3,7 @@ import { projects } from '../../data/portfolioData';
 import { explorer } from '../../data/projectExplorer';
 import { projectIconMap, ChipIcon } from '../Icons';
 import { caseForProject } from '../../data/caseStudies';
+import { track } from '../../lib/track';
 import { CaseStudy } from './CaseStudyPage';
 
 // Project explorer: a compact list on the left, one big preview on the right.
@@ -71,9 +72,9 @@ export default function ProjectsPage({ showPage, simple }) {
   const links = p.links || [];
   const demo = links.find((l) => l.label === 'Demo');
 
-  const pick = (title) => { setSel(title); setMore(false); setInline(null); detailRef.current?.scrollTo?.({ top: 0 }); };
+  const pick = (title) => { track(`project/${title}`); setSel(title); setMore(false); setInline(null); detailRef.current?.scrollTo?.({ top: 0 }); };
   const step = (d) => pick(ordered[(idx + d + ordered.length) % ordered.length].title);
-  const onCase = (id) => { if (simple) setInline(id); else showPage(`case-${id}`); };
+  const onCase = (id) => { track(`case-study/${id}`); if (simple) setInline(id); else showPage(`case-${id}`); };
 
   // jump to a project picked in the ⌘K launcher
   useEffect(() => {

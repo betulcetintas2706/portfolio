@@ -46,7 +46,8 @@ export default function SimpleView({ onDesktop }) {
               ))}
             </ul>
             <div className="simple-hero-links">
-              <a href={personalInfo.resume} target="_blank" rel="noreferrer">Résumé</a>
+              <a href={personalInfo.resume} target="_blank" rel="noreferrer" data-goatcounter-click="resume/view">View résumé</a>
+              <a href={personalInfo.resume} download="Betul_Cetintas_Resume.pdf" className="dl" data-goatcounter-click="resume/download">Download résumé ↓</a>
               <a href={personalInfo.github} target="_blank" rel="noreferrer">GitHub</a>
               <a href={personalInfo.devpost} target="_blank" rel="noreferrer">Devpost</a>
               <a href="https://www.linkedin.com/in/betul-cetintas/" target="_blank" rel="noreferrer">LinkedIn</a>

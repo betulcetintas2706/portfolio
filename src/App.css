@@ -3228,3 +3228,6 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
 /* Simple view: About text uses the full width */
 .simple-section .ab-intro { max-width: 680px; font-size: 18px; }
 .simple-section .ab-draws p { max-width: none; font-size: 17px; }
+/* Simple view: download résumé button */
+.simple-hero-links a.dl { background: #e2c069; color: #3a0e1c; font-weight: 700; }
+.simple-hero-links a.dl:hover { background: #d4ad4f; }
