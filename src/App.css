@@ -3231,10 +3231,21 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
 /* Simple view: download résumé button */
 .simple-hero-links a.dl { background: #e2c069; color: #3a0e1c; font-weight: 700; }
 .simple-hero-links a.dl:hover { background: #d4ad4f; }
-/* Welcome: "Hi" in different languages */
-.hello { display: inline-flex; align-items: baseline; white-space: nowrap; }
-.hello-word { unicode-bidi: isolate; }
-.hello-caret { display: inline-block; width: 3px; height: 0.85em; margin-left: 3px; background: #b8913a; border-radius: 2px; align-self: center; animation: helloBlink 1s steps(1) infinite; }
-@keyframes helloBlink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hello-caret { display: none; } }
-.hero-title .hello, .hero-title .hello-word { color: inherit; font-style: normal; font-family: inherit; font-weight: inherit; }
+/* Welcome: "Hi" in different languages (smooth flip, no wrapping) */
+.hero-title { white-space: nowrap; }
+.hero-title .hello { position: relative; display: inline-block; vertical-align: bottom; height: 1.2em; line-height: 1.2em; overflow: hidden;
+  color: inherit; font-style: normal; font-family: inherit; font-weight: inherit; }
+.hero-title .hello.ready { transition: width 0.45s cubic-bezier(.2,.8,.2,1); }
+.hero-title .hello-word, .hero-title .hello-ghost { position: absolute; right: 0; top: 0; white-space: nowrap; height: 1.2em; line-height: 1.2em;
+  color: inherit; font-style: normal; font-family: inherit; font-weight: inherit; }
+.hero-title .hello-ghost { visibility: hidden; }
+.hero-title .hello-word.in { animation: helloIn 0.5s cubic-bezier(.2,.8,.2,1) both; }
+.hero-title .hello-word.out { animation: helloOut 0.4s ease both; }
+@keyframes helloIn { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes helloOut { from { transform: none; opacity: 1; } to { transform: translateY(-70%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-title .hello.ready { transition: none; }
+  .hero-title .hello-word.in, .hero-title .hello-word.out { animation: none; }
+  .hero-title .hello-word.out { display: none; }
+}
+@media (max-width: 520px) { .hero-title { font-size: clamp(22px, 7vw, 36px); } }
