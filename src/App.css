@@ -3194,27 +3194,19 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
 @keyframes hintBobCorner { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @media (max-width: 768px) { .skip-big { font-size: 12px; padding: 6px 12px; } }
 
-/* Vintage label buttons in the hero */
-.cta-hero { gap: 14px; }
-.cta-label {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 5px 18px 5px 5px; border-radius: 14px; font-size: 13px; letter-spacing: 0.02em;
-  background: linear-gradient(180deg, #fdf8f2 0%, #f2e5d9 100%);
-  color: var(--burgundy-700, #6b1f35);
-  border: 1.5px solid var(--gold, #c9a84c);
-  box-shadow: 0 0 0 3px #fbf4ec, 0 0 0 4.5px rgba(201,168,76,0.45), 0 6px 14px rgba(45,10,20,0.18), inset 0 1px 0 #fff;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+/* Glowing hero buttons */
+.cta-hero { gap: 16px; }
+.cta-glow {
+  font-size: 13px; padding: 10px 22px; border-radius: 14px;
+  animation: ctaGlow 3s ease-in-out infinite;
 }
-.cta-label img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 1px 3px rgba(45,10,20,0.25); }
-.cta-label:hover {
-  transform: translateY(-2px) rotate(-1deg);
-  background: linear-gradient(180deg, #fffaf5 0%, #f6eadf 100%);
-  box-shadow: 0 0 0 3px #fbf4ec, 0 0 0 4.5px rgba(201,168,76,0.8), 0 10px 20px rgba(45,10,20,0.22), inset 0 1px 0 #fff;
+.cta-glow:nth-child(2) { animation-delay: 0.5s; }
+.cta-glow:nth-child(3) { animation-delay: 1s; }
+.cta-glow.outline { background: #fbf4ef; }
+.cta-glow:hover { transform: translateY(-2px); animation-play-state: paused;
+  box-shadow: 0 0 22px 6px rgba(232,110,145,0.6), 0 0 40px 12px rgba(214,170,80,0.35); }
+@keyframes ctaGlow {
+  0%,100% { box-shadow: 0 0 10px 1px rgba(232,110,145,0.35), 0 0 22px 4px rgba(214,170,80,0.18); }
+  50% { box-shadow: 0 0 20px 5px rgba(232,110,145,0.55), 0 0 36px 10px rgba(214,170,80,0.3); }
 }
-.cta-label:nth-child(2):hover { transform: translateY(-2px) rotate(1deg); }
-.cta-label.primary {
-  background: linear-gradient(180deg, #8f2a44 0%, #6b1f35 100%); color: #fdf6f0;
-  box-shadow: 0 0 0 3px #fbf4ec, 0 0 0 4.5px rgba(201,168,76,0.6), 0 6px 14px rgba(45,10,20,0.25), inset 0 1px 0 rgba(255,255,255,0.18);
-}
-.cta-label.primary:hover { background: linear-gradient(180deg, #9a3050 0%, #74223a 100%); }
-.cta-label:focus-visible { outline: 2px solid var(--gold, #c9a84c); outline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) { .cta-glow { animation: none; box-shadow: 0 0 16px 4px rgba(232,110,145,0.45); } }
