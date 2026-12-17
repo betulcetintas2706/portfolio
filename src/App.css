@@ -3189,12 +3189,8 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
 .cta-hero { margin: 10px 0 14px; }
 .cta-hero .cta-btn { font-size: 13px; padding: 10px 20px; }
 .hero-framed { width: 140px; height: 140px; }
-.skip-primary {
-  background: var(--burgundy-600, #7a2238); color: var(--cream, #fdf6f0); border: 1.5px solid var(--burgundy-600, #7a2238);
-  font-size: 13px; font-weight: 700; padding: 9px 16px; box-shadow: 0 4px 12px rgba(45,10,20,0.25);
-}
-.skip-primary:hover { background: var(--burgundy-500, #8b2942); }
+.skip-big { font-size: 13px; padding: 7px 14px; border-width: 1.5px; }
 .scroll-hint { left: auto; right: 16px; transform: translateY(8px); font-size: 11px; padding: 6px 12px; }
 .scroll-hint.on { transform: translateY(0); animation: hintBobCorner 1.6s ease-in-out infinite 0.5s; }
 @keyframes hintBobCorner { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@media (max-width: 768px) { .skip-primary { font-size: 12px; padding: 8px 12px; } }
+@media (max-width: 768px) { .skip-big { font-size: 12px; padding: 6px 12px; } }

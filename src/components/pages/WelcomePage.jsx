@@ -29,8 +29,8 @@ export default function WelcomePage({ showPage, simple }) {
     <div className="page active welcome-page">
       {!simple && (
         <div className="welcome-top-btns">
-          <button className="skip-simple skip-primary" onClick={() => window.dispatchEvent(new Event('go-simple'))}>
-            In a hurry? See projects &amp; résumé in simple view →
+          <button className="skip-simple skip-big" onClick={() => window.dispatchEvent(new Event('go-simple'))}>
+            In a hurry? Skip to simple view →
           </button>
           <button className="skip-simple tour-start" onClick={() => window.dispatchEvent(new Event('start-tour'))}>
             New here? Take a quick tour
