@@ -3184,3 +3184,17 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
 .ios-chev { width: 8px; height: 14px; flex: none; color: rgba(60,20,30,0.3); }
 .ios-foot { text-align: center; font-size: 13px; color: rgba(60,20,30,0.5); margin: 18px 0 0; }
 @media (max-width: 768px) { .window:has(.ios-projects) .window-body { background: #f4ecea; } }
+
+/* Hero: CTAs above the fold, bigger skip-to-simple button, corner scroll hint */
+.cta-hero { margin: 10px 0 14px; }
+.cta-hero .cta-btn { font-size: 13px; padding: 10px 20px; }
+.hero-framed { width: 140px; height: 140px; }
+.skip-primary {
+  background: var(--burgundy-600, #7a2238); color: var(--cream, #fdf6f0); border: 1.5px solid var(--burgundy-600, #7a2238);
+  font-size: 13px; font-weight: 700; padding: 9px 16px; box-shadow: 0 4px 12px rgba(45,10,20,0.25);
+}
+.skip-primary:hover { background: var(--burgundy-500, #8b2942); }
+.scroll-hint { left: auto; right: 16px; transform: translateY(8px); font-size: 11px; padding: 6px 12px; }
+.scroll-hint.on { transform: translateY(0); animation: hintBobCorner 1.6s ease-in-out infinite 0.5s; }
+@keyframes hintBobCorner { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (max-width: 768px) { .skip-primary { font-size: 12px; padding: 8px 12px; } }

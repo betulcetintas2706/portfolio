@@ -29,8 +29,8 @@ export default function WelcomePage({ showPage, simple }) {
     <div className="page active welcome-page">
       {!simple && (
         <div className="welcome-top-btns">
-          <button className="skip-simple" onClick={() => window.dispatchEvent(new Event('go-simple'))}>
-            In a hurry? Skip to simple view →
+          <button className="skip-simple skip-primary" onClick={() => window.dispatchEvent(new Event('go-simple'))}>
+            In a hurry? See projects &amp; résumé in simple view →
           </button>
           <button className="skip-simple tour-start" onClick={() => window.dispatchEvent(new Event('start-tour'))}>
             New here? Take a quick tour
@@ -49,6 +49,12 @@ export default function WelcomePage({ showPage, simple }) {
         <span>Software &amp; Hardware Engineer</span><i>·</i><span>5x Hackathon Winner</span><i>·</i><span>CompE @ UofT</span>
       </div>
 
+      <div className="cta-row cta-hero">
+        <button className="cta-btn" onClick={() => showPage('projects')}>View Featured Work</button>
+        <a className="cta-btn" href={personalInfo.resume} target="_blank" rel="noreferrer">View Résumé</a>
+        <button className="cta-btn outline" onClick={() => showPage('contact')}>Contact Me</button>
+      </div>
+
       <div className="code-card" aria-label="Current status">
         <div className="code-head">
           <span className="code-dots"><i /><i /><i /></span>
@@ -58,12 +64,6 @@ export default function WelcomePage({ showPage, simple }) {
         <pre className="code-body">{CODE.map((ln, i) => (
           <div key={i} className="code-line"><span className="ln">{i + 1}</span><span>{ln}</span></div>
         ))}<div className="code-line"><span className="ln">{CODE.length + 1}</span><span className="caret">▍</span></div></pre>
-      </div>
-
-      <div className="cta-row">
-        <button className="cta-btn" onClick={() => showPage('projects')}>View Featured Work</button>
-        <a className="cta-btn" href={personalInfo.resume} target="_blank" rel="noreferrer">View Résumé</a>
-        <button className="cta-btn outline" onClick={() => showPage('contact')}>Contact Me</button>
       </div>
 
       <div className="nav-cards">
