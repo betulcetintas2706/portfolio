@@ -24,7 +24,7 @@ export default function MenuBar({ showPage, onSimple }) {
   }, []);
 
   const links = [
-    { label: 'Résumé', href: './BetulCetintas-Resume.pdf?v=2029' },
+    { label: 'Résumé', href: './BetulCetintas-Resume.pdf?v=2030' },
     { label: 'GitHub', href: 'https://github.com/betulcetintas2706' },
     { label: 'Devpost', href: 'https://devpost.com/betulcetintas2706' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/betul-cetintas/' },
