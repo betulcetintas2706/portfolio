@@ -3187,10 +3187,34 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
 
 /* Hero: CTAs above the fold, bigger skip-to-simple button, corner scroll hint */
 .cta-hero { margin: 10px 0 14px; }
-.cta-hero .cta-btn { font-size: 13px; padding: 10px 20px; }
 .hero-framed { width: 140px; height: 140px; }
 .skip-big { font-size: 13px; padding: 7px 14px; border-width: 1.5px; }
 .scroll-hint { left: auto; right: 16px; transform: translateY(8px); font-size: 11px; padding: 6px 12px; }
 .scroll-hint.on { transform: translateY(0); animation: hintBobCorner 1.6s ease-in-out infinite 0.5s; }
 @keyframes hintBobCorner { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @media (max-width: 768px) { .skip-big { font-size: 12px; padding: 6px 12px; } }
+
+/* Vintage label buttons in the hero */
+.cta-hero { gap: 14px; }
+.cta-label {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 5px 18px 5px 5px; border-radius: 14px; font-size: 13px; letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fdf8f2 0%, #f2e5d9 100%);
+  color: var(--burgundy-700, #6b1f35);
+  border: 1.5px solid var(--gold, #c9a84c);
+  box-shadow: 0 0 0 3px #fbf4ec, 0 0 0 4.5px rgba(201,168,76,0.45), 0 6px 14px rgba(45,10,20,0.18), inset 0 1px 0 #fff;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.cta-label img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 1px 3px rgba(45,10,20,0.25); }
+.cta-label:hover {
+  transform: translateY(-2px) rotate(-1deg);
+  background: linear-gradient(180deg, #fffaf5 0%, #f6eadf 100%);
+  box-shadow: 0 0 0 3px #fbf4ec, 0 0 0 4.5px rgba(201,168,76,0.8), 0 10px 20px rgba(45,10,20,0.22), inset 0 1px 0 #fff;
+}
+.cta-label:nth-child(2):hover { transform: translateY(-2px) rotate(1deg); }
+.cta-label.primary {
+  background: linear-gradient(180deg, #8f2a44 0%, #6b1f35 100%); color: #fdf6f0;
+  box-shadow: 0 0 0 3px #fbf4ec, 0 0 0 4.5px rgba(201,168,76,0.6), 0 6px 14px rgba(45,10,20,0.25), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.cta-label.primary:hover { background: linear-gradient(180deg, #9a3050 0%, #74223a 100%); }
+.cta-label:focus-visible { outline: 2px solid var(--gold, #c9a84c); outline-offset: 5px; }

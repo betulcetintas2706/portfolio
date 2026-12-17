@@ -50,9 +50,9 @@ export default function WelcomePage({ showPage, simple }) {
       </div>
 
       <div className="cta-row cta-hero">
-        <button className="cta-btn" onClick={() => showPage('projects')}>View Featured Work</button>
-        <a className="cta-btn" href={personalInfo.resume} target="_blank" rel="noreferrer">View Résumé</a>
-        <button className="cta-btn outline" onClick={() => showPage('contact')}>Contact Me</button>
+        <button className="cta-btn cta-label primary" onClick={() => showPage('projects')}><img src="./icons/Projects.png" alt="" />View Featured Work</button>
+        <a className="cta-btn cta-label" href={personalInfo.resume} target="_blank" rel="noreferrer"><img src="./icons/Experience.png" alt="" />View Résumé</a>
+        <button className="cta-btn cta-label" onClick={() => showPage('contact')}><img src="./icons/Contact.png" alt="" />Contact Me</button>
       </div>
 
       <div className="code-card" aria-label="Current status">
