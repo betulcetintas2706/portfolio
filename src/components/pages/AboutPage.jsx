@@ -61,7 +61,9 @@ export default function AboutPage() {
           <details className="ab-more">
             <summary>Scholarships &amp; coursework</summary>
             <p><b>Scholarships:</b> {ed.awards.join(' · ')}</p>
-            <p><b>Coursework:</b> {ed.coursework.join(' · ')}</p>
+            <p><b>Completed:</b> {ed.coursework.join(' · ')}</p>
+            {ed.courseworkNow?.length > 0 && <p><b>Taking now:</b> {ed.courseworkNow.join(' · ')}</p>}
+            {ed.courseworkNext?.length > 0 && <p><b>Next term:</b> {ed.courseworkNext.join(' · ')}</p>}
           </details>
         </div>
         <div className="ab-open">
