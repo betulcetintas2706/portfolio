@@ -3210,3 +3210,21 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   50% { box-shadow: 0 0 20px 5px rgba(232,110,145,0.55), 0 0 36px 10px rgba(214,170,80,0.3); }
 }
 @media (prefers-reduced-motion: reduce) { .cta-glow { animation: none; box-shadow: 0 0 16px 4px rgba(232,110,145,0.45); } }
+
+/* Simple view: no empty columns */
+.simple-section { overflow: clip; }
+@media (min-width: 761px) {
+  /* Projects: list matches the detail height and scrolls inside */
+  .simple-section .px-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: minmax(600px, auto); align-items: stretch; }
+  .simple-section .px-list { contain: size; height: auto; overflow-y: auto;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); }
+  .simple-section .px-detail { position: static; align-self: stretch; }
+  /* Skills: drop the side menu, use the full width */
+  .simple-section .page.sk { display: block; }
+  .simple-section .sk-side { display: none; }
+  .simple-section .sk-main { padding: 28px 34px 34px; overflow: visible; }
+}
+/* Simple view: About text uses the full width */
+.simple-section .ab-intro { max-width: 680px; font-size: 18px; }
+.simple-section .ab-draws p { max-width: none; font-size: 17px; }
