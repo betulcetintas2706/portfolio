@@ -3231,3 +3231,10 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
 /* Simple view: download résumé button */
 .simple-hero-links a.dl { background: #e2c069; color: #3a0e1c; font-weight: 700; }
 .simple-hero-links a.dl:hover { background: #d4ad4f; }
+/* Welcome: "Hi" in different languages */
+.hello { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.hello-word { unicode-bidi: isolate; }
+.hello-caret { display: inline-block; width: 3px; height: 0.85em; margin-left: 3px; background: #b8913a; border-radius: 2px; align-self: center; animation: helloBlink 1s steps(1) infinite; }
+@keyframes helloBlink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hello-caret { display: none; } }
+.hero-title .hello, .hero-title .hello-word { color: inherit; font-style: normal; font-family: inherit; font-weight: inherit; }
