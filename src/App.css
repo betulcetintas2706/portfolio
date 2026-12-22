@@ -3889,3 +3889,7 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .lock-bottom { width: 100%; align-self: stretch; padding: 0 6px; box-sizing: border-box; }
   .lock-time { font-size: min(41vw, 21dvh); }
 }
+@media (max-width: 768px) {
+  .lock-swipe span { animation: swipeHint 2s ease-in-out infinite; }
+  .lock-swipe svg { animation: swipeHint 2s ease-in-out infinite; animation-delay: -0.15s; }
+}
