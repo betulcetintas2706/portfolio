@@ -3369,3 +3369,11 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .mobile-home .m-dock .m-icon { width: 50px; height: 50px; }
   .mobile-home .m-dots { margin: 4px 0 calc(82px + env(safe-area-inset-bottom)); }
 }
+/* Phone: no fake status bar, the real phone shows its own */
+@media (max-width: 768px) {
+  .mobile-home .m-page { padding-top: calc(30px + env(safe-area-inset-top)); }
+}
+@media (max-width: 768px) {
+  .mobile-home .m-page { display: flex; flex-direction: column; justify-content: safe center; }
+  .mobile-home .m-page > .m-grid { flex: none; }
+}
