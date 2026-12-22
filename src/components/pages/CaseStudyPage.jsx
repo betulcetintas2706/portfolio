@@ -174,7 +174,7 @@ export function CaseStudy({ id, onOpen, onBack, compact }) {
           <p className="cs-tagline">{c.tagline}</p>
           {c.award && <span className="cs-award">{c.award}</span>}
           <div className="cs-actions">
-            {c.play && <button className="cs-btn gold" onClick={() => openExtra(c.play, 'play')}>▶ Play it here</button>}
+            {c.play && <button className="cs-btn gold" onClick={() => openExtra(c.play, 'play')}>▶︎ Play it here</button>}
             {c.play && <button className="cs-btn line" onClick={() => openExtra(c.play, 'inspect')}>See how it works</button>}
             {!c.play && hasProduct && <button className="cs-btn gold" onClick={() => go('product')}>Explore the {isApp ? 'app' : 'project'} ↓</button>}
             {c.myPart?.length > 0 && <button className="cs-link" onClick={() => go('contribution')}>My contribution ↓</button>}

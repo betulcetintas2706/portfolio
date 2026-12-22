@@ -36,7 +36,7 @@ function Preview({ p, x }) {
             : p.image
             ? <img src={p.image} alt={`${name(p.title)} preview`} loading="lazy" />
             : <span className="px-shot-icon"><Icon p={p} /></span>}
-          {game && <button className="px-shot-play" onClick={() => openGame(game, 'play')} aria-label={`Play ${name(p.title)}`}>▶</button>}
+          {game && <button className="px-shot-play" onClick={() => openGame(game, 'play')} aria-label={`Play ${name(p.title)}`}>▶︎</button>}
         </div>
         <div className="px-pitch">
           <div className="px-headline">{x.headline}</div>
@@ -213,7 +213,7 @@ export default function ProjectsPage({ showPage, simple }) {
 
           <div className="px-actions">
             {caseId && <button className="px-btn primary" onClick={() => onCase(caseId)}>Explore project →</button>}
-            {game && <button className="px-btn primary" onClick={() => openGame(game, 'play')}>▶ Play</button>}
+            {game && <button className="px-btn primary" onClick={() => openGame(game, 'play')}>▶︎ Play</button>}
             {game && <button className="px-btn dark" onClick={() => openGame(game, 'inspect')}>See how it works</button>}
             {!caseId && !game && demo && <a className="px-btn primary" href={demo.url} target="_blank" rel="noopener noreferrer">Watch demo ↗︎</a>}
             {links.filter((l) => !(l === demo && !caseId && !game)).map((l) => (

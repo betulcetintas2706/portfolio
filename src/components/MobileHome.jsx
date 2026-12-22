@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { personalInfo, contact } from '../data/portfolioData';
 import WeatherWidget from './widgets/WeatherWidget';
 import CalendarWidget from './widgets/CalendarWidget';
@@ -6,6 +6,7 @@ import MediaWidget from './widgets/MediaWidget';
 import { track } from '../lib/track';
 import { actions } from '../lib/actions';
 import Greeting from './Greeting';
+import LockScreen from './LockScreen';
 
 const A = {
   welcome: { label: 'Welcome', img: './icons/Welcome.png', page: 'home' },
@@ -29,6 +30,45 @@ const A = {
 
 const DOCK = [A.projects, A.experience, A.resume, A.contact];
 
+// Turkish coffee fortunes: every one is a real fact about me.
+const FORTUNES = [
+  'I see a girl who moved from Turkey to Iraq to Canada by the age of 13.',
+  'I see a first place trophy from Harvard HSIL, for an app called Meducine.',
+  'I see a chip that spots market crashes in 80 nanoseconds. Its name is NanoTrade.',
+  'I see 10 internships and roles, in fintech, health tech, data and startups.',
+  'I see a full scholarship to UofT Computer Engineering.',
+  'I see a cake shop rebuilt in Verilog on an FPGA. Comfy Cakes.',
+  'I see an underwater robot, and someone writing its ROS 2 software.',
+  'I see 5 hackathon awards in one year.',
+  'I see Summer 2027... and an internship with my name on it.',
+];
+
+function Fortune() {
+  const [i, setI] = useState(-1);
+  const [shake, setShake] = useState(false);
+  const read = () => {
+    setShake(true);
+    setTimeout(() => {
+      setShake(false);
+      setI((cur) => { let n = Math.floor(Math.random() * FORTUNES.length); if (n === cur) n = (n + 1) % FORTUNES.length; return n; });
+      track('mobile/fortune');
+    }, 650);
+  };
+  return (
+    <button className={`m-w m-w-2x2 m-fortune${i >= 0 ? ' read' : ''}`} onClick={read} aria-live="polite" aria-label="Turkish coffee fortune. Tap to read it.">
+      <img className="m-fortune-bg" src="./rug.png" alt="" />
+      {i < 0 || shake ? (
+        <>
+          <img className={`m-fortune-cup${shake ? ' shake' : ''}`} src="./stickers/turkish-coffee.png" alt="" />
+          <span className="m-fortune-tag">{shake ? 'reading the cup...' : 'tap for your fortune'}</span>
+        </>
+      ) : (
+        <span className="m-fortune-card"><small>fal</small>{FORTUNES[i]}<em>tap again</em></span>
+      )}
+    </button>
+  );
+}
+
 function Tile({ app }) {
   if (app.tile === 'cv') return <span className="m-tile m-tile-cv">CV</span>;
   if (app.tile === 'term') return <span className="m-tile m-tile-term">&gt;_</span>;
@@ -46,6 +86,11 @@ function Tile({ app }) {
 
 export default function MobileHome({ showPage, onSimple }) {
   const [page, setPage] = useState(0);
+  const [locked, setLocked] = useState(true); // every visit starts on the lock screen
+  const [wiggle, setWiggle] = useState(false);
+  const pressTimer = useRef(null);
+  const longPressed = useRef(false);
+  useEffect(() => () => clearTimeout(pressTimer.current), []);
   const pagesRef = useRef(null);
 
 
@@ -87,15 +132,35 @@ export default function MobileHome({ showPage, onSimple }) {
     if (el) el.scrollTo({ left: p * el.clientWidth, behavior: 'smooth' });
   };
 
+  // apps zoom open from their icon, like on an iPhone
+  const openFrom = (app, el) => {
+    if (longPressed.current) { longPressed.current = false; return; }
+    if (wiggle) return;
+    const r = el.getBoundingClientRect();
+    const root = document.documentElement.style;
+    root.setProperty('--open-x', `${Math.round(r.left + r.width / 2)}px`);
+    root.setProperty('--open-y', `${Math.round(r.top + r.height / 2)}px`);
+    open(app);
+  };
+  // hold any app to make them all wiggle
+  const pressStart = () => {
+    clearTimeout(pressTimer.current);
+    pressTimer.current = setTimeout(() => { longPressed.current = true; setWiggle(true); try { navigator.vibrate?.(12); } catch { /* ignore */ } }, 550);
+  };
+  const pressEnd = () => clearTimeout(pressTimer.current);
+
   const App = ({ app, label = true }) => (
-    <button className="m-app" onClick={() => open(app)} aria-label={app.label}>
+    <button className="m-app" onClick={(e) => openFrom(app, e.currentTarget.querySelector('.m-icon'))} aria-label={app.label}
+      onTouchStart={pressStart} onTouchEnd={pressEnd} onTouchMove={pressEnd} onContextMenu={(e) => e.preventDefault()}>
       <span className="m-icon"><Tile app={app} /></span>
       {label && <span className="m-label">{app.label}</span>}
     </button>
   );
 
   return (
-    <div className="mobile-home">
+    <div className={`mobile-home${wiggle ? ' wiggle' : ''}`} onClick={(e) => { if (wiggle && !e.target.closest('.m-app') && !e.target.closest('.m-done')) { longPressed.current = false; setWiggle(false); } }}>
+      {locked && <LockScreen onUnlock={() => setLocked(false)} />}
+      {wiggle && <button className="m-done" onClick={() => { longPressed.current = false; setWiggle(false); }}>Done</button>}
       <div className="m-pages" ref={pagesRef} onScroll={onScroll} style={{ '--m-scale': scale }}>
         {/* Screen 1: Home */}
         <section className="m-page" aria-label="Home">
@@ -122,6 +187,7 @@ export default function MobileHome({ showPage, onSimple }) {
             <App app={A.awards} />
 
             <div className="m-w m-w-4x2 m-photo m-quote">
+              <i className="m-tape m-tape-quote" />
               <img src="./quote-bg.jpg" alt="Quote: just make it exist first, you can make it good later." />
               <img className="m-sticker m-sticker-pickle" src="./stickers/pickle-sleepy.png" alt="" />
             </div>
@@ -155,7 +221,7 @@ export default function MobileHome({ showPage, onSimple }) {
               <div><b>5</b><span>hackathon wins</span></div>
               <div><b>1st</b><span>Harvard HSIL</span></div>
             </button>
-            <div className="m-w m-w-2x2 m-photo"><img src="./rug.png" alt="" /></div>
+            <Fortune />
 
             <button className="m-w m-w-4x2 m-feature" onClick={() => actions.project('Meducine')}>
               <img className="m-feature-bg" src="./meducine/preview.jpg" alt="" />
@@ -179,9 +245,22 @@ export default function MobileHome({ showPage, onSimple }) {
             <App app={A.goldminer} />
             <App app={A.cakes} />
 
-            <div className="m-w m-w-4x2 m-photo"><img src="./lilies.png" alt="" /></div>
+            <div className="m-w m-w-2x2 m-polaroid" style={{ '--r': '-3deg' }}>
+              <i className="m-tape" />
+              <img src="./lilies.png" alt="Lilies" />
+              <span>lilies, always</span>
+            </div>
+            <div className="m-w m-w-2x2 m-note" style={{ '--r': '2.5deg' }}>
+              <i className="m-tape m-tape-pink" />
+              <p>psst!<br />hold any app and see what happens.</p>
+              <p className="m-note-small">thanks for visiting ♡</p>
+            </div>
 
-            <div className="m-w m-w-2x2 m-photo"><img src="./cats.jpg" alt="" /></div>
+            <div className="m-w m-w-2x2 m-polaroid" style={{ '--r': '2deg' }}>
+              <i className="m-tape m-tape-gold" />
+              <img src="./cats.jpg" alt="My cats" />
+              <span>my babies</span>
+            </div>
             <button className="m-w m-w-2x2 m-simplew" onClick={onSimple}>
               <img className="m-simplew-sticker" src="./stickers/turkish-coffee.png" alt="" />
               <img className="m-lace m-lace-tl" src="./stickers/lace-corner.png" alt="" />

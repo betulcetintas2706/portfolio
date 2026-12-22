@@ -270,14 +270,14 @@ function Movies() {
             <span className="mv-num">{String(i + 1).padStart(2, '0')}</span>
             <span className="mv-title">{x.title}</span>
             <small>{x.note}</small>
-            <span className="mv-play" aria-hidden="true">{i === cur ? '▶' : '›'}</span>
+            <span className="mv-play" aria-hidden="true">{i === cur ? '▶︎' : '›'}</span>
           </button>
         ))}
       </div>
       <div className="mv-ctl">
-        <button onClick={() => setCur((cur - 1 + MOVIES.length) % MOVIES.length)}>◀◀ prev</button>
+        <button onClick={() => setCur((cur - 1 + MOVIES.length) % MOVIES.length)}>◀︎◀︎ prev</button>
         <span>{cur + 1} / {MOVIES.length}</span>
-        <button onClick={() => setCur((cur + 1) % MOVIES.length)}>next ▶▶</button>
+        <button onClick={() => setCur((cur + 1) % MOVIES.length)}>next ▶︎▶︎</button>
       </div>
     </div>
   );
