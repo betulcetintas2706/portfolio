@@ -12,7 +12,7 @@ const NOTES = [
 ];
 
 // One notification: falls in, swipe it sideways to clear it, tap to open the project.
-function Note({ n, delay, onOpen, onClear }) {
+function Note({ n, delay, onOpen, onClear, stacked }) {
   const [dx, setDx] = useState(0);
   const [gone, setGone] = useState(false);
   const t = useRef(null); // { x, y, axis }
@@ -49,7 +49,7 @@ function Note({ n, delay, onOpen, onClear }) {
   };
 
   return (
-    <div className={`lock-note-wrap${gone ? ' gone' : ''}`} style={{ '--d': `${delay}s` }}>
+    <div className={`lock-note-wrap${gone ? ' gone' : ''}${stacked ? ' stacked' : ''}`} style={{ '--d': `${delay}s` }}>
       <span className="lock-note-clear" style={{ opacity: Math.min(1, Math.abs(dx) / 90) }} aria-hidden="true">Clear</span>
       <button
         className="lock-note"
@@ -115,16 +115,23 @@ export default function LockScreen({ onUnlock, onSimple }) {
       <img className="lock-eye" src="./stickers/evil-eye.png" alt="" />
       <div className="lock-top">
         <div className="lock-date">{date}</div>
-        <div className="lock-time">{time}</div>
+        <div className="lock-time" aria-label={time}>
+          <span>{time.split(':')[0]}</span><span className="lock-colon" aria-hidden="true"><i /><i /></span><span>{time.split(':')[1]}</span>
+        </div>
         <div className="lock-name">{personalInfo.name} {personalInfo.lastName} <span>· Open to Summer 2027</span></div>
       </div>
 
       <div className="lock-notes">
-        {shown.length > 1 && (
-          <button className="lock-clear-all" onClick={(e) => { e.stopPropagation(); setNotes([]); }}>Clear all</button>
+        {shown.length > 0 && (
+          <div className="lock-nc-head">
+            <span>Notification Centre</span>
+            <button aria-label="Clear all notifications" onClick={(e) => { e.stopPropagation(); setNotes([]); }}>
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+          </div>
         )}
-        {shown.map((n) => (
-          <Note key={n.id} n={n} delay={0.9 + NOTES.indexOf(n) * 0.7}
+        {shown.map((n, k) => (
+          <Note key={n.id} n={n} stacked={k === shown.length - 1 && shown.length > 1} delay={0.9 + NOTES.indexOf(n) * 0.7}
             onOpen={(x) => unlock(() => actions.project(x.project))}
             onClear={(id) => setNotes((s) => s.filter((k) => k !== id))} />
         ))}
