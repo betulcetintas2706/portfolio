@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { personalInfo, contact } from '../data/portfolioData';
 import WeatherWidget from './widgets/WeatherWidget';
 import CalendarWidget from './widgets/CalendarWidget';
@@ -52,6 +52,25 @@ export default function MobileHome({ showPage, onSimple }) {
     u(); const id = setInterval(u, 10000); return () => clearInterval(id);
   }, []);
 
+  // Shrink the screens on short phones so everything fits with no scrolling
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = pagesRef.current;
+    if (!el) return undefined;
+    const fit = () => {
+      const page = el.querySelector('.m-page');
+      if (!page) return;
+      const cs = getComputedStyle(page);
+      const avail = page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const need = Math.max(...[...el.querySelectorAll('.m-grid')].map((g) => g.offsetHeight));
+      setScale(need > 0 ? Math.min(1, avail / need) : 1);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const open = (app) => {
     if (app.href) window.open(app.href, '_blank', 'noopener');
     else if (app.extra) window.dispatchEvent(new CustomEvent('open-extra', { detail: app.extra }));
@@ -89,7 +108,7 @@ export default function MobileHome({ showPage, onSimple }) {
         </span>
       </div>
 
-      <div className="m-pages" ref={pagesRef} onScroll={onScroll}>
+      <div className="m-pages" ref={pagesRef} onScroll={onScroll} style={{ '--m-scale': scale }}>
         {/* Screen 1: Home */}
         <section className="m-page" aria-label="Home">
           <div className="m-grid">
