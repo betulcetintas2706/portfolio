@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { skills, projects } from '../../data/portfolioData';
 import { actions } from '../../lib/actions';
+import usePhone from '../../lib/usePhone';
 
 // Skills explorer: a category list on the left, everything on the right.
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -28,7 +29,9 @@ const SECTIONS = [
 // "IRIS backend" → IRIS, "Gold Miner" → Gold Miner (FPGA Game)
 const findProject = (label) => projects.find((p) => label === p.title || label.startsWith(p.title + ' ') || p.title.startsWith(label + ' '));
 
-export default function SkillsPage() {
+export default function SkillsPage({ simple }) {
+  const phone = usePhone();
+  const compact = simple && phone;
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
   const mainRef = useRef(null);
@@ -73,6 +76,9 @@ export default function SkillsPage() {
         {show('languages') && langs.length > 0 && (
           <section className="sk-sec">
             <h3><Ic n="languages" />{String(++num).padStart(2, '0')} / Languages <em>· Where I've used them</em></h3>
+            {compact ? (
+              <div className="sk-chips">{langs.map((l) => <span key={l.name} className="sk-chip sk-chip-lang">{l.name}</span>)}</div>
+            ) : (
             <div className="sk-langs">
               {langs.map((l) => (
                 <div key={l.name} className="sk-lang">
@@ -99,16 +105,26 @@ export default function SkillsPage() {
                 </div>
               ))}
             </div>
+            )}
           </section>
         )}
 
         {cats.map((c) => show(c.id) && c.chips.length > 0 && (
+          compact ? (
+            <details key={c.id} className="sk-sec sk-fold" open={!!q}>
+              <summary><Ic n={c.id} />{String(++num).padStart(2, '0')} / {c.title}<span className="sk-fold-n">{c.chips.length}</span></summary>
+              <div className="sk-chips">
+                {c.chips.map((chip) => <span key={chip} className="sk-chip">{chip}</span>)}
+              </div>
+            </details>
+          ) : (
           <section key={c.id} className="sk-sec">
             <h3><Ic n={c.id} />{String(++num).padStart(2, '0')} / {c.title}</h3>
             <div className="sk-chips">
               {c.chips.map((chip) => <span key={chip} className="sk-chip">{chip}</span>)}
             </div>
           </section>
+          )
         ))}
 
         {nothing && <p className="sk-empty">Nothing matches "{q}" yet.</p>}

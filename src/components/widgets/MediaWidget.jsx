@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { PlayIcon, PauseIcon, PrevIcon, NextIcon } from '../MediaIcons';
 
 // Official YouTube uploads, played through the YouTube embed player.
 export const TRACKS = [
@@ -155,11 +156,11 @@ export default function MediaWidget() {
         </div>
         <div className="media-time"><span>{fmt(time.cur)}</span><span>{time.dur ? fmt(time.dur) : '--:--'}</span></div>
         <div className="media-controls">
-          <button onClick={() => { ensurePlayer().then(() => change(-1)); }} aria-label="Previous song">⏮</button>
+          <button onClick={() => { ensurePlayer().then(() => change(-1)); }} aria-label="Previous song"><PrevIcon /></button>
           <button onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} className="media-play">
-            {loading ? '…' : playing ? '❚❚' : '▶'}
+            {loading ? <span className="media-dots">…</span> : playing ? <PauseIcon /> : <PlayIcon />}
           </button>
-          <button onClick={() => { ensurePlayer().then(() => change(1)); }} aria-label="Next song">⏭</button>
+          <button onClick={() => { ensurePlayer().then(() => change(1)); }} aria-label="Next song"><NextIcon /></button>
         </div>
       </div>
     </div>

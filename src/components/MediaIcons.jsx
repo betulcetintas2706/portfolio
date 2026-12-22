@@ -1,0 +1,11 @@
+// Simple drawn icons, so phones never swap them for emoji.
+const base = { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' };
+export const PlayIcon = (p) => <svg {...base} {...p}><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor" /></svg>;
+export const PauseIcon = (p) => <svg {...base} {...p}><rect x="6" y="4" width="4.2" height="16" rx="1.2" fill="currentColor" /><rect x="13.8" y="4" width="4.2" height="16" rx="1.2" fill="currentColor" /></svg>;
+export const PrevIcon = (p) => <svg {...base} {...p}><rect x="4" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M19.5 5.6v12.8a.9.9 0 0 1-1.38.76L8.6 12.76a.9.9 0 0 1 0-1.52l9.52-6.4a.9.9 0 0 1 1.38.76z" fill="currentColor" /></svg>;
+export const NextIcon = (p) => <svg {...base} {...p}><rect x="17.4" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M4.5 5.6v12.8a.9.9 0 0 0 1.38.76l9.52-6.4a.9.9 0 0 0 0-1.52L5.88 4.84A.9.9 0 0 0 4.5 5.6z" fill="currentColor" /></svg>;
+export const SunIcon = (p) => <svg {...base} {...p}><circle cx="12" cy="12" r="4.5" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></g></svg>;
+export const CloudIcon = (p) => <svg {...base} {...p}><path d="M7 19h10.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.4 9.1 5 5 0 0 0 7 19z" fill="currentColor" /></svg>;
+export const RainIcon = (p) => <svg {...base} {...p}><path d="M7 15h10.5a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.3 6.1 4.5 4.5 0 0 0 7 15z" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" /></g></svg>;
+export const SnowIcon = (p) => <svg {...base} {...p}><path d="M7 14h10.5a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.3 5.1 4.5 4.5 0 0 0 7 14z" fill="currentColor" /><g fill="currentColor"><circle cx="8" cy="18" r="1.3" /><circle cx="12" cy="20" r="1.3" /><circle cx="16" cy="18" r="1.3" /></g></svg>;
+export const StormIcon = (p) => <svg {...base} {...p}><path d="M7 14h10.5a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.3 5.1 4.5 4.5 0 0 0 7 14z" fill="currentColor" /><path d="M12.5 14l-2.5 4h3l-1.5 4" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>;

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { TRACKS } from './widgets/MediaWidget';
 import GoldMiner, { GOLD_SPEC } from './games/GoldMiner';
 import ComfyCakes, { CAKE_SPEC } from './games/ComfyCakes';
+import { PlayIcon, PauseIcon } from './MediaIcons';
 import Inspector from './games/Inspector';
 
 const ITEMS = [
@@ -233,7 +234,7 @@ function Music() {
             onClick={() => window.dispatchEvent(on ? new Event('toggle-track') : new CustomEvent('play-track', { detail: i }))}>
             <span className="music-num">{on ? <span className="eq"><i /><i /><i /></span> : String(i + 1).padStart(2, '0')}</span>
             <span className="music-name">{t.title}<small>{t.artist}</small></span>
-            <span className="music-act">{on ? '❚❚' : '▶'}</span>
+            <span className="music-act">{on ? <PauseIcon /> : <PlayIcon />}</span>
           </button>
         );
       })}

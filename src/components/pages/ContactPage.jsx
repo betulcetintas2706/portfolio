@@ -49,9 +49,9 @@ export default function ContactPage() {
           {emailCopied ? 'Copied ✓' : 'Copy email'}
         </button>
         <div className="ct-links">
-          <a href={contact.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href={contact.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a href={contact.devpostUrl} target="_blank" rel="noopener noreferrer">Devpost ↗</a>
+          <a href={contact.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗︎</a>
+          <a href={contact.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗︎</a>
+          <a href={contact.devpostUrl} target="_blank" rel="noopener noreferrer">Devpost ↗︎</a>
         </div>
         <div className="ct-meta"><span className="ct-ic"><PhoneIcon /></span><a href={`tel:${contact.phone.replace(/\D/g, '')}`}>{contact.phone}</a></div>
         <div className="ct-meta"><span className="ct-ic"><MapPinIcon /></span>{contact.location}</div>

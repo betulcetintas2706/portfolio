@@ -128,7 +128,7 @@ export function CaseStudy({ id, onOpen, onBack, compact }) {
       {c.live && (
         <>
           <div className="cs-live"><iframe src={c.live} title={`${c.title} live demo`} loading="lazy" /></div>
-          <a className="cs-small-link" href={c.live} target="_blank" rel="noopener noreferrer">Open the demo full screen ↗</a>
+          <a className="cs-small-link" href={c.live} target="_blank" rel="noopener noreferrer">Open the demo full screen ↗︎</a>
         </>
       )}
       {c.embed && (
@@ -181,7 +181,7 @@ export function CaseStudy({ id, onOpen, onBack, compact }) {
           </div>
           {c.links?.length > 0 && (
             <div className="cs-links">
-              {c.links.map((l) => <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}
+              {c.links.map((l) => <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗︎</a>)}
             </div>
           )}
         </div>
@@ -241,7 +241,7 @@ export function CaseStudy({ id, onOpen, onBack, compact }) {
         <section className="cs-sec cs-web">
           <div className="cs-web-head">
             <h3 className="cs-h">The landing page</h3>
-            <a href={c.web.url} target="_blank" rel="noopener noreferrer">{c.web.url.replace('https://', '')} ↗</a>
+            <a href={c.web.url} target="_blank" rel="noopener noreferrer">{c.web.url.replace('https://', '')} ↗︎</a>
           </div>
           <div className="cs-browser">
             <div className="cs-browser-bar"><i /><i /><i /><span>{c.web.url.replace('https://', '')}</span></div>

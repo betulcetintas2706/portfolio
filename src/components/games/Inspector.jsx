@@ -118,7 +118,7 @@ export default function Inspector({ spec, probe, ctl }) {
         <span className="ins-badge">browser recreation</span>
       </div>
       <div className="ins-ctl">
-        <button onClick={togglePause} className={paused ? 'on' : ''}>{paused ? '▶ Resume' : '❚❚ Pause'}</button>
+        <button onClick={togglePause} className={paused ? 'on' : ''}>{paused ? 'Resume' : 'Pause'}</button>
         <button onClick={step} title={spec.stepHint}>Step</button>
         <button onClick={toggleSlow} className={slow ? 'on' : ''}>{slow ? 'Normal speed' : 'Slow ×¼'}</button>
       </div>
@@ -176,7 +176,7 @@ export default function Inspector({ spec, probe, ctl }) {
       <div className="ins-foot">
         <p>{spec.note}</p>
         {spec.board
-          ? <a className="ins-board" href={spec.board} target="_blank" rel="noopener noreferrer">Watch it on the board <span className="arrow">↗</span></a>
+          ? <a className="ins-board" href={spec.board} target="_blank" rel="noopener noreferrer">Watch it on the board <span className="arrow">↗︎</span></a>
           : <span className="ins-board off" title="Video of the real DE1-SoC board coming soon">Board video coming soon</span>}
       </div>
     </aside>

@@ -56,6 +56,7 @@ export default function ProjectsPage({ showPage, simple }) {
   }, []);
   const [sel, setSel] = useState('Meducine');
   const [inline, setInline] = useState(null);
+  const [sheet, setSheet] = useState(null); // phone simple view: project opened in a full screen sheet
   const [more, setMore] = useState(false);
   const detailRef = useRef(null);
   const listRef = useRef(null);
@@ -111,12 +112,12 @@ export default function ProjectsPage({ showPage, simple }) {
   };
 
   // iPhone: a plain scrolling list, like an iOS settings list
-  if (phone && !simple) {
+  if (phone) {
     const Row = ({ q }) => {
       const qx = explorer[q.title] || {};
       const cid = caseForProject[q.title];
       return (
-        <button className="ios-row" onClick={() => (cid ? onCase(cid) : pick(q.title))}>
+        <button className="ios-row" onClick={() => { if (simple) { track(`project/${q.title}`); setSheet(q.title); } else if (cid) onCase(cid); else pick(q.title); }}>
           <span className="ios-row-icon"><Icon p={q} /></span>
           <span className="ios-row-text">
             <b>{name(q.title)}</b>
@@ -141,6 +142,36 @@ export default function ProjectsPage({ showPage, simple }) {
         {rest.length > 0 && <div className="ios-group-label">More projects</div>}
         {rest.length > 0 && <div className="ios-group">{rest.map((q) => <Row key={q.title} q={q} />)}</div>}
         <p className="ios-foot">{list.length} {list.length === 1 ? 'project' : 'projects'}{filter !== 'All' ? ` in ${filter}` : ''}</p>
+        {simple && sheet && (() => {
+          const q = projects.find((x) => x.title === sheet);
+          const cid = caseForProject[sheet];
+          const qx = explorer[sheet] || {};
+          return (
+            <div className="ios-sheet" role="dialog" aria-label={name(sheet)}>
+              <div className="ios-sheet-bar">
+                <button onClick={() => setSheet(null)}>
+                  <svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  Projects
+                </button>
+                <b>{name(sheet)}</b>
+                <span />
+              </div>
+              <div className="ios-sheet-body">
+                {cid ? <CaseStudy id={cid} compact onOpen={(id) => { const t = Object.keys(caseForProject).find((k) => caseForProject[k] === id); if (t) setSheet(t); }} onBack={() => setSheet(null)} /> : (
+                  <div className="ios-sheet-plain">
+                    <span className="ios-row-icon big"><Icon p={q} /></span>
+                    <h3>{name(sheet)}</h3>
+                    {qx.sub && <p className="ios-sheet-sub">{qx.sub}</p>}
+                    {q.award && q.award !== 'In Progress' && <p className="ios-sheet-award">{q.award}</p>}
+                    <p>{q.desc}</p>
+                    <div className="ios-sheet-tags">{q.tags.join(' · ')}</div>
+                    <div className="ios-sheet-links">{(q.links || []).map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗︎</a>)}</div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     );
   }
@@ -182,9 +213,9 @@ export default function ProjectsPage({ showPage, simple }) {
             {caseId && <button className="px-btn primary" onClick={() => onCase(caseId)}>Explore project →</button>}
             {game && <button className="px-btn primary" onClick={() => openGame(game, 'play')}>▶ Play</button>}
             {game && <button className="px-btn dark" onClick={() => openGame(game, 'inspect')}>See how it works</button>}
-            {!caseId && !game && demo && <a className="px-btn primary" href={demo.url} target="_blank" rel="noopener noreferrer">Watch demo ↗</a>}
+            {!caseId && !game && demo && <a className="px-btn primary" href={demo.url} target="_blank" rel="noopener noreferrer">Watch demo ↗︎</a>}
             {links.filter((l) => !(l === demo && !caseId && !game)).map((l) => (
-              <a key={l.label} className="px-link" href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>
+              <a key={l.label} className="px-link" href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗︎</a>
             ))}
           </div>
 

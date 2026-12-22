@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
+import { SunIcon, CloudIcon, RainIcon, SnowIcon, StormIcon } from '../MediaIcons';
+
+const ICONS = { sun: SunIcon, cloud: CloudIcon, rain: RainIcon, snow: SnowIcon, storm: StormIcon };
 
 export default function WeatherWidget() {
-  const [data, setData] = useState({ temp: '--', condition: 'Loading...', high: '--', low: '--', icon: '☁' });
+  const [data, setData] = useState({ temp: '--', condition: 'Loading...', high: '--', low: '--', icon: 'cloud' });
 
   useEffect(() => {
     // Fetch from free open-meteo API for Toronto (-79.38, 43.65)
@@ -14,17 +17,17 @@ export default function WeatherWidget() {
         const min = Math.round(resData.daily.temperature_2m_min[0]);
         
         let condition = "Clear";
-        let icon = "☀";
-        if (code > 0 && code <= 3) { condition = "Cloudy"; icon = "☁"; }
-        if (code >= 51 && code <= 67) { condition = "Rain"; icon = "🌧"; }
-        if (code >= 71 && code <= 77) { condition = "Snow"; icon = "❄"; }
-        if (code >= 95) { condition = "Thunderstorm"; icon = "⛈"; }
+        let icon = "sun";
+        if (code > 0 && code <= 3) { condition = "Cloudy"; icon = "cloud"; }
+        if (code >= 51 && code <= 67) { condition = "Rain"; icon = "rain"; }
+        if (code >= 71 && code <= 77) { condition = "Snow"; icon = "snow"; }
+        if (code >= 95) { condition = "Thunderstorm"; icon = "storm"; }
         
         setData({ temp, condition, high: max, low: min, icon });
       })
       .catch(err => {
         console.error("Weather error:", err);
-        setData({ temp: '17', condition: 'Partly Cloudy', high: 19, low: 12, icon: '☁' });
+        setData({ temp: '17', condition: 'Partly Cloudy', high: 19, low: 12, icon: 'cloud' });
       });
   }, []);
 
@@ -32,7 +35,7 @@ export default function WeatherWidget() {
     <div className="widget-panel weather-widget">
       <div className="weather-top">
         <span>Toronto ⚲</span>
-        <span style={{ fontSize: '24px', lineHeight: '0.8', display: 'inline-block', transform: 'translateY(-4px)' }}>{data.icon}</span>
+        {(() => { const I = ICONS[data.icon] || CloudIcon; return <I className="weather-icon" />; })()}
       </div>
       <div className="weather-temp">{data.temp}°</div>
       <div className="weather-bottom">

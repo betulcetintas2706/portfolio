@@ -70,7 +70,7 @@ export default function AboutPage() {
           <div className="ab-small">Summer 2027</div>
           <div className="ab-big">Open to internships</div>
           <p>Software, AI, and hardware engineering.</p>
-          <a className="ab-cv" href={personalInfo.resume} target="_blank" rel="noopener noreferrer">View résumé ↗</a>
+          <a className="ab-cv" href={personalInfo.resume} target="_blank" rel="noopener noreferrer">View résumé ↗︎</a>
         </div>
       </section>
     </div>

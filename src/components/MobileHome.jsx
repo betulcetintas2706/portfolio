@@ -4,6 +4,8 @@ import WeatherWidget from './widgets/WeatherWidget';
 import CalendarWidget from './widgets/CalendarWidget';
 import MediaWidget from './widgets/MediaWidget';
 import { track } from '../lib/track';
+import { actions } from '../lib/actions';
+import Greeting from './Greeting';
 
 const A = {
   welcome: { label: 'Welcome', img: './icons/Welcome.png', page: 'home' },
@@ -104,7 +106,7 @@ export default function MobileHome({ showPage, onSimple }) {
                 <img className="frame-overlay" src="./frame.png" alt="" />
               </div>
               <div className="m-profile-text">
-                <div className="m-hi">Hi, I'm <span>{personalInfo.name}</span>.</div>
+                <div className="m-hi"><span className="m-hi-l1"><Greeting />,</span><span className="m-hi-l2">I'm <span className="m-name">{personalInfo.name}</span>.</span></div>
                 <div className="m-sub">Software, AI &amp; Hardware · Computer Engineering @ UofT</div>
                 <div className="m-chip"><i /> Open to Summer 2027</div>
               </div>
@@ -119,7 +121,7 @@ export default function MobileHome({ showPage, onSimple }) {
             <App app={A.skills} />
             <App app={A.awards} />
 
-            <div className="m-w m-w-4x2 m-photo">
+            <div className="m-w m-w-4x2 m-photo m-quote">
               <img src="./quote-bg.jpg" alt="Quote: just make it exist first, you can make it good later." />
               <img className="m-sticker m-sticker-pickle" src="./stickers/pickle-sleepy.png" alt="" />
             </div>
@@ -155,7 +157,7 @@ export default function MobileHome({ showPage, onSimple }) {
             </button>
             <div className="m-w m-w-2x2 m-photo"><img src="./rug.png" alt="" /></div>
 
-            <button className="m-w m-w-4x2 m-feature" onClick={() => showPage('projects')}>
+            <button className="m-w m-w-4x2 m-feature" onClick={() => actions.project('Meducine')}>
               <img className="m-feature-bg" src="./meducine/preview.jpg" alt="" />
               <div className="m-feature-text">
                 <small>Featured project</small>

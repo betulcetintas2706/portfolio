@@ -141,7 +141,7 @@ export default function Launcher({ onClose, initial = '' }) {
                   key={it.id} id={`lx-${i}`} role="option" aria-selected={i === sel}
                   className={`lx-item${i === sel ? ' on' : ''}`} onMouseMove={() => setSel(i)} onClick={() => go(it)}
                 >
-                  <span className="lx-title">{it.title}{it.ext && <span className="arrow"> ↗</span>}</span>
+                  <span className="lx-title">{it.title}{it.ext && <span className="arrow"> ↗︎</span>}</span>
                   <span className="lx-sub">{it.sub}</span>
                   {!q && <span className="lx-tag">{it.group.toLowerCase()}</span>}
                   {i === sel && <kbd className="lx-enter">↵</kbd>}

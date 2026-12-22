@@ -12,9 +12,9 @@ const NAME = 'Betül Cetintas';
 const GLYPHS = '#$%&@!?*01<>/\\[]{}~^';
 const LINES = [
   '> connecting to betulcetintas.com ...',
-  '⚠ INTRUSION DETECTED',
-  '⚠ bugs are stealing the portfolio',
-  '⚠ circuit board offline · admin locked out',
+  '⚠︎ INTRUSION DETECTED',
+  '⚠︎ bugs are stealing the portfolio',
+  '⚠︎ circuit board offline · admin locked out',
   '> 3 steps to restore · you have 45 seconds',
 ];
 
@@ -632,10 +632,10 @@ export default function HackIntro({ onDone }) {
 
       {phase === 'alert' && (
         <div className="hack-term">
-          <div className="hack-term-bar">⚠ security.exe</div>
+          <div className="hack-term-bar">⚠︎ security.exe</div>
           <div className="hack-term-body">
             <div className="hk-owner-big">owner: <b>{name}</b></div>
-            {LINES.slice(0, shown).map((l) => <div key={l} className={l.startsWith('⚠') ? 'hack-red' : ''}>{l}</div>)}
+            {LINES.slice(0, shown).map((l) => <div key={l} className={l.startsWith('⚠︎') ? 'hack-red' : ''}>{l}</div>)}
             {shown >= LINES.length && (
               <div className="hack-cta">
                 <p>Help me save my portfolio: debug, rewire, override.</p>

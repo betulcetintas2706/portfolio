@@ -186,7 +186,7 @@ export default function AwardsPage() {
       {tab === 'hack' && HackList}
       {tab === 'school' && Scholar}
 
-      <div className="aw-foot"><a href={personalInfo.devpost} target="_blank" rel="noopener noreferrer">See every project on Devpost ↗</a></div>
+      <div className="aw-foot"><a href={personalInfo.devpost} target="_blank" rel="noopener noreferrer">See every project on Devpost ↗︎</a></div>
     </div>
   );
 }
