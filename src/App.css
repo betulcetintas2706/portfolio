@@ -3830,3 +3830,9 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .lock-eye { right: 10px; }
   .lock-note-head { width: 100%; }
 }
+@media (max-width: 768px) {
+  .lock-time { margin-bottom: 0.5em; }
+  .lock-name { position: relative; z-index: 1; }
+  .lock-notes { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .lock-note-wrap .lock-note { touch-action: pan-y; }
+}

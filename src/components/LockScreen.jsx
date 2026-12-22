@@ -86,7 +86,12 @@ export default function LockScreen({ onUnlock, onSimple }) {
     setTimeout(() => { onUnlock(); if (then) then(); }, 420);
   };
 
-  const onStart = (e) => { start.current = e.touches ? e.touches[0].clientY : e.clientY; };
+  const onStart = (e) => {
+    // dragging inside the notification list scrolls it, it does not unlock
+    const list = e.target.closest?.('.lock-notes');
+    if (list && list.scrollHeight > list.clientHeight + 2) { start.current = null; return; }
+    start.current = e.touches ? e.touches[0].clientY : e.clientY;
+  };
   const onMove = (e) => {
     if (start.current === null) return;
     const y = e.touches ? e.touches[0].clientY : e.clientY;
