@@ -60,6 +60,7 @@ export default function MobileHome({ showPage, onSimple }) {
       const need = Math.max(...[...el.querySelectorAll('.m-grid')].map((g) => g.offsetHeight));
       setScale(need > 0 ? Math.min(1, avail / need) : 1);
     };
+    el.scrollLeft = 0; // always open on the first screen
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);

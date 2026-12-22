@@ -15,13 +15,15 @@ import MobileHome from './components/MobileHome';
 import HackIntro from './components/HackIntro';
 import Launcher from './components/Launcher';
 
+// Every refresh starts fresh: desktop (or the phone home screen) at the top.
+// Only a link with ?view=simple opens the simple view directly.
 function startSimple() {
   try {
-    const q = new URLSearchParams(window.location.search).get('view');
-    if (q) return q === 'simple';
-    return localStorage.getItem('view') === 'simple';
+    localStorage.removeItem('view'); // clear the old remembered choice
+    return new URLSearchParams(window.location.search).get('view') === 'simple';
   } catch { return false; }
 }
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
 
 export default function App() {
   // Phones get their own home screen (with its own music widget), so desktop widgets only load on bigger screens
@@ -43,7 +45,7 @@ export default function App() {
   const windowBodyRef = useRef(null);
 
   useEffect(() => {
-    try { localStorage.setItem('view', simple ? 'simple' : 'desktop'); } catch { /* ignore */ }
+    window.scrollTo(0, 0);
     document.body.classList.toggle('simple-mode', simple);
     track(simple ? 'view/simple' : 'view/desktop');
   }, [simple]);
