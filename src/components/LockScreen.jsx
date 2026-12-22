@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { personalInfo } from '../data/portfolioData';
 import { actions } from '../lib/actions';
 import { track } from '../lib/track';
 
@@ -17,6 +16,8 @@ export default function LockScreen({ onUnlock }) {
   const [leaving, setLeaving] = useState(false);
   const start = useRef(null);
   const dragRef = useRef(0);
+  const [showNotes, setShowNotes] = useState(false);
+  const [torch, setTorch] = useState(false);
 
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 10000); return () => clearInterval(id); }, []);
 
@@ -42,36 +43,61 @@ export default function LockScreen({ onUnlock }) {
   };
 
   const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, '');
-  const date = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const date = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
 
   return (
     <div
       className={`lock${leaving ? ' leaving' : ''}`}
-      style={!leaving && drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
+      style={{ backgroundImage: `url(${import.meta.env.BASE_URL}lock-wallpaper.jpg)`, ...(!leaving && drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : {}) }}
       onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd}
       onMouseDown={onStart} onMouseMove={onMove} onMouseUp={onEnd}
       role="dialog" aria-label="Lock screen. Swipe up to open."
     >
-      <img className="lock-eye" src="./stickers/evil-eye.png" alt="" />
       <div className="lock-top">
         <div className="lock-date">{date}</div>
         <div className="lock-time">{time}</div>
-        <div className="lock-name">{personalInfo.name} {personalInfo.lastName} <span>· Open to Summer 2027</span></div>
       </div>
 
-      <div className="lock-notes">
-        {NOTES.map((n, i) => (
-          <button key={n.app} className="lock-note" style={{ '--d': `${0.25 + i * 0.12}s` }}
-            onClick={(e) => { e.stopPropagation(); unlock(() => actions.project(n.project)); }}>
-            <img src={n.icon} alt="" />
-            <span className="lock-note-text">
-              <span className="lock-note-head"><b>{n.app}</b><em>{n.when}</em></span>
-              <strong>{n.title}</strong>
-              <small>{n.body}</small>
+      <div className={`lock-notes${showNotes ? ' open' : ''}`}>
+        {!showNotes ? (
+          <button className="lock-stack" onClick={(e) => { e.stopPropagation(); setShowNotes(true); }} aria-label={`${NOTES.length} notifications. Tap to see them.`}>
+            <span className="lock-note lock-note-top">
+              <img src={NOTES[0].icon} alt="" />
+              <span className="lock-note-text">
+                <span className="lock-note-head"><b>{NOTES[0].app}</b><em>{NOTES[0].when}</em></span>
+                <strong>{NOTES[0].title}</strong>
+              </span>
             </span>
+            <i className="lock-stack-l1" /><i className="lock-stack-l2" />
+            <small>{NOTES.length - 1} more wins · tap</small>
           </button>
-        ))}
+        ) : (
+          <>
+            <button className="lock-hide" onClick={(e) => { e.stopPropagation(); setShowNotes(false); }}>Show less</button>
+            {NOTES.map((n, i) => (
+              <button key={n.app} className="lock-note" style={{ '--d': `${i * 0.06}s` }}
+                onClick={(e) => { e.stopPropagation(); unlock(() => actions.project(n.project)); }}>
+                <img src={n.icon} alt="" />
+                <span className="lock-note-text">
+                  <span className="lock-note-head"><b>{n.app}</b><em>{n.when}</em></span>
+                  <strong>{n.title}</strong>
+                  <small>{n.body}</small>
+                </span>
+              </button>
+            ))}
+          </>
+        )}
       </div>
+
+      <div className="lock-corner-btns">
+        <button className={`lock-round${torch ? ' on' : ''}`} aria-label="Flashlight" onClick={(e) => { e.stopPropagation(); setTorch((t) => !t); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8v4l-2 3v11a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2V9L8 6V2z" fill="currentColor" /><circle cx="12" cy="13" r="1.3" fill="#f6ece3" /></svg>
+        </button>
+        <button className="lock-round" aria-label="Camera: open my gallery" onClick={(e) => { e.stopPropagation(); unlock(() => window.dispatchEvent(new CustomEvent('open-extra', { detail: 'gallery' }))); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.6-2.2h6.8L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="currentColor" /><circle cx="12" cy="13" r="3.6" fill="#f6ece3" /><circle cx="12" cy="13" r="2.2" fill="currentColor" /></svg>
+        </button>
+      </div>
+      {torch && <div className="lock-torch" aria-hidden="true" />}
 
       <button className="lock-swipe" onClick={() => unlock()}>
         <span>Swipe up to open</span>
