@@ -5,6 +5,7 @@ import { TRACKS } from './widgets/MediaWidget';
 import GoldMiner, { GOLD_SPEC } from './games/GoldMiner';
 import ComfyCakes, { CAKE_SPEC } from './games/ComfyCakes';
 import { PlayIcon, PauseIcon } from './MediaIcons';
+import { navPush } from '../lib/nav';
 import Inspector from './games/Inspector';
 
 const ITEMS = [
@@ -149,8 +150,12 @@ function RetroWindow({ title, onClose, z, onFocus, start, children, width }) {
 }
 
 function Gallery() {
-  const [album, setAlbum] = useState(null); // null = top level, or 'babies' / 'places'
-  const [big, setBig] = useState(null);
+  const [album, setAlbumRaw] = useState(null); // null = top level, or 'babies' / 'places'
+  const [big, setBigRaw] = useState(null);
+  // opening an album or a photo is a back button step; flipping between photos is not
+  const setAlbum = (v) => { const prev = album; if (prev !== v) navPush(() => setAlbumRaw(prev)); setAlbumRaw(v); };
+  const openBig = (v) => { const prev = big; navPush(() => setBigRaw(prev)); setBigRaw(v); };
+  const setBig = (v) => { if ((big === null) !== (v === null)) { if (v === null) { navPush(() => setBigRaw(big)); setBigRaw(null); } else openBig(v); } else setBigRaw(v); };
   const ALB = { babies: { name: 'my babies', list: BABIES }, places: { name: 'places', list: PLACES }, people: { name: 'my people', list: PEOPLE } };
   const list = album ? ALB[album].list : MORE;
 
@@ -160,9 +165,9 @@ function Gallery() {
       <div className="gal-big">
         <img src={p.src} alt={p.cap} />
         <div className="gal-nav">
-          <button onClick={() => setBig((big - 1 + list.length) % list.length)}>◀</button>
+          <button aria-label="Previous photo" onClick={() => setBig((big - 1 + list.length) % list.length)}><svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
           <span>{p.cap} · {big + 1}/{list.length}</span>
-          <button onClick={() => setBig((big + 1) % list.length)}>▶</button>
+          <button aria-label="Next photo" onClick={() => setBig((big + 1) % list.length)}><svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
         </div>
         <button className="retro-btn" onClick={() => setBig(null)}>{album ? `back to ${ALB[album].name}` : 'back to all'}</button>
       </div>
@@ -316,15 +321,29 @@ export default function Extras({ windowsOnly = false }) {
     const onOpen = (e) => {
       const d = typeof e.detail === 'string' ? { id: e.detail } : e.detail;
       if (d.view) setViews((v) => ({ ...v, [d.id]: d.view }));
-      setWins((w) => [...w.filter((x) => x !== d.id), d.id]);
+      openWin(d.id);
     };
     window.addEventListener('open-extra', onOpen);
     return () => window.removeEventListener('open-extra', onOpen);
   }, []);
 
   const toggleZip = () => { setOpen((o) => !o); setSparks((n) => n + 1); };
-  const launch = (id) => setWins((w) => [...w.filter((x) => x !== id), id]);
-  const close = (id) => setWins((w) => w.filter((x) => x !== id));
+  const winsRef = useRef(wins);
+  winsRef.current = wins;
+  const rawClose = (id) => setWins((w) => w.filter((x) => x !== id));
+  const rawOpen = (id) => setWins((w) => [...w.filter((x) => x !== id), id]);
+  // opening or closing an app is one step for the back button
+  function openWin(id) {
+    if (!winsRef.current.includes(id)) navPush(() => rawClose(id));
+    rawOpen(id);
+  }
+  const launch = (id) => openWin(id);
+  const close = (id) => { if (winsRef.current.includes(id)) navPush(() => rawOpen(id)); rawClose(id); };
+  const setView = (id, v) => {
+    const prev = views[id] || 'play';
+    if (prev !== v) navPush(() => setViews((s) => ({ ...s, [id]: prev })));
+    setViews((s) => ({ ...s, [id]: v }));
+  };
 
   const starts = {
     gallery: { x: Math.round(window.innerWidth * 0.36), y: Math.round(window.innerHeight * 0.14) },
@@ -361,7 +380,7 @@ export default function Extras({ windowsOnly = false }) {
         return (
           <RetroWindow key={id} title={game && view === 'inspect' ? `${TITLES[id]} · inspector` : TITLES[id]} z={600 + z} start={starts[id]} width={width}
             onClose={() => close(id)} onFocus={() => launch(id)}>
-            {game ? <GameShell id={id} view={view} active={z === wins.length - 1} setView={(v) => setViews((s) => ({ ...s, [id]: v }))} /> : <Body />}
+            {game ? <GameShell id={id} view={view} active={z === wins.length - 1} setView={(v) => setView(id, v)} /> : <Body />}
           </RetroWindow>
         );
       }), document.body)}

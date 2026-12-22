@@ -3566,3 +3566,9 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .ios-sheet-body > * { max-width: 100%; }
   .ios-sheet-body img, .ios-sheet-body video, .ios-sheet-body iframe { max-width: 100%; height: auto; }
 }
+@media (max-width: 768px) {
+  /* gallery: only the window scrolls (nested scroll boxes break touch scrolling on iPhone) */
+  .gal { max-height: none !important; overflow: visible !important; padding-right: 0; }
+  .retro-body { touch-action: pan-y; overscroll-behavior: contain; }
+  .gal-big img { max-height: 60vh; }
+}

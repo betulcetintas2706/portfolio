@@ -4,6 +4,7 @@ import { explorer } from '../../data/projectExplorer';
 import { projectIconMap, ChipIcon } from '../Icons';
 import { caseForProject } from '../../data/caseStudies';
 import { track } from '../../lib/track';
+import { navPush } from '../../lib/nav';
 import { CaseStudy } from './CaseStudyPage';
 
 // Project explorer: a compact list on the left, one big preview on the right.
@@ -56,7 +57,8 @@ export default function ProjectsPage({ showPage, simple }) {
   }, []);
   const [sel, setSel] = useState('Meducine');
   const [inline, setInline] = useState(null);
-  const [sheet, setSheet] = useState(null); // phone simple view: project opened in a full screen sheet
+  const [sheet, setSheetRaw] = useState(null); // phone simple view: project opened in a full screen sheet
+  const setSheet = (v) => { const prev = sheet; if (prev !== v) navPush(() => setSheetRaw(prev)); setSheetRaw(v); };
   const [more, setMore] = useState(false);
   const detailRef = useRef(null);
   const listRef = useRef(null);

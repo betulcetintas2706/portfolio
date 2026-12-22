@@ -9,6 +9,7 @@ import DesktopWidgets from './components/DesktopWidgets';
 import Stickers from './components/Stickers';
 import SimpleView from './components/SimpleView';
 import { track } from './lib/track';
+import { navPush } from './lib/nav';
 import Tour from './components/Tour';
 import Terminal from './components/Terminal';
 import MobileHome from './components/MobileHome';
@@ -74,7 +75,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const go = () => setSimple(true);
+    const go = () => goSimple(true);
     window.addEventListener('go-simple', go);
     return () => window.removeEventListener('go-simple', go);
   }, []);
@@ -93,13 +94,25 @@ export default function App() {
     return () => { window.removeEventListener('open-launcher', open); window.removeEventListener('keydown', key); };
   }, []);
 
+  const pageRef = useRef(activePage);
+  pageRef.current = activePage;
   const showPage = (name) => {
     if (name) track(`page/${name}`);
+    const prev = pageRef.current;
+    if (name !== prev) navPush(() => { setActivePage(prev); setMinimized(false); });
     setActivePage(name);
     setMinimized(false);
     if (windowBodyRef.current && name) {
       windowBodyRef.current.scrollTop = 0;
     }
+  };
+
+  const simpleRef = useRef(simple);
+  simpleRef.current = simple;
+  const goSimple = (v) => {
+    const cur = simpleRef.current;
+    if (cur !== v) navPush(() => setSimple(cur));
+    setSimple(v);
   };
 
   useEffect(() => {
@@ -108,17 +121,17 @@ export default function App() {
     return () => window.removeEventListener('show-page', go);
   });
 
-  if (simple) return <SimpleView onDesktop={() => setSimple(false)} />;
+  if (simple) return <SimpleView onDesktop={() => goSimple(false)} />;
 
   return (
     <>
-      <MenuBar showPage={showPage} onSimple={() => setSimple(true)} />
+      <MenuBar showPage={showPage} onSimple={() => goSimple(true)} />
       <div className="desktop">
         <div className="desktop-widgets-wrapper">
           {!isPhone && <DesktopWidgets />}
         </div>
       </div>
-      {isPhone && <MobileHome showPage={showPage} onSimple={() => setSimple(true)} />}
+      {isPhone && <MobileHome showPage={showPage} onSimple={() => goSimple(true)} />}
       <Stickers />
       <DesktopIcons activePage={activePage} showPage={showPage} />
       <Window
