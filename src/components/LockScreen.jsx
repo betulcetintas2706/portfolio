@@ -6,7 +6,7 @@ import { track } from '../lib/track';
 // Real wins, shown as lock screen notifications. Tapping one unlocks and opens that project.
 const NOTES = [
   { id: 'hsil', app: 'Harvard HSIL', when: '2026', title: '1st place, Toronto Hub', body: 'Meducine, an AI health literacy app. Top 120 globally.', project: 'Meducine', icon: './meducine/icon.png' },
-  { id: 'hackcanada', app: 'Hack Canada', when: '2026', title: '3rd of 600+ and Google Build with AI winner', body: '49th, an AI settlement assistant for newcomers.', project: '49th', icon: './49th.png' },
+  { id: 'hackcanada', app: 'Hack Canada', when: '2026', title: '3rd of 600+ · Google AI winner', body: '49th, an AI settlement assistant for newcomers.', project: '49th', icon: './49th.png' },
   { id: 'hackville', app: 'Hackville', when: '2026', title: '2nd place', body: 'VYBE', project: 'VYBE', icon: './vybe.png' },
   { id: 'ieee', app: 'UofT IEEE IC Hackathon', when: '2026', title: '3rd place, ASIC', body: 'NanoTrade flags market anomalies in 80 ns.', project: 'NanoTrade', icon: './nanotrade.png' },
 ];
