@@ -24,6 +24,14 @@ function startSimple() {
 }
 
 export default function App() {
+  // Phones get their own home screen (with its own music widget), so desktop widgets only load on bigger screens
+  const [isPhone, setIsPhone] = useState(() => window.matchMedia('(max-width: 768px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const on = () => setIsPhone(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   const [activePage, setActivePage] = useState(() => (window.innerWidth <= 768 ? null : 'home')); // phones start on the home screen
   const [minimized, setMinimized] = useState(() => new URLSearchParams(window.location.search).has('hack'));
   const [simple, setSimple] = useState(startSimple);
@@ -105,10 +113,10 @@ export default function App() {
       <MenuBar showPage={showPage} onSimple={() => setSimple(true)} />
       <div className="desktop">
         <div className="desktop-widgets-wrapper">
-          <DesktopWidgets />
+          {!isPhone && <DesktopWidgets />}
         </div>
       </div>
-      <MobileHome showPage={showPage} onSimple={() => setSimple(true)} />
+      {isPhone && <MobileHome showPage={showPage} onSimple={() => setSimple(true)} />}
       <Stickers />
       <DesktopIcons activePage={activePage} showPage={showPage} />
       <Window
