@@ -184,6 +184,8 @@ export default function MobileHome({ showPage, onSimple }) {
             <div className="m-w m-w-2x2 m-photo"><img src="./cats.jpg" alt="" /></div>
             <button className="m-w m-w-2x2 m-simplew" onClick={onSimple}>
               <img className="m-simplew-sticker" src="./stickers/turkish-coffee.png" alt="" />
+              <img className="m-lace m-lace-tl" src="./stickers/lace-corner.png" alt="" />
+              <img className="m-lace m-lace-br" src="./stickers/lace-corner.png" alt="" />
               <b>Simple view</b>
               <span>All on one page →</span>
             </button>

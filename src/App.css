@@ -3552,3 +3552,17 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .gshell.inspecting .gm-pad, .gshell.inspecting .cc2-keys { flex: none; padding-bottom: 26px; }
   .gshell.inspecting .console { flex: none; margin-bottom: 12px; }
 }
+@media (max-width: 768px) {
+  /* lace on the simple view widget */
+  .m-simplew { overflow: hidden; background: linear-gradient(160deg, #f6e8d8, #e6cfb5); }
+  .m-lace { position: absolute; width: 92px; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(107,31,53,0.35)) sepia(0.2); }
+  .m-lace-tl { top: -4px; left: -4px; }
+  .m-lace-br { bottom: -4px; right: -4px; transform: rotate(180deg); width: 76px; }
+  .m-simplew b, .m-simplew span { position: relative; z-index: 1; }
+  .m-simplew-sticker { z-index: 1; }
+
+  /* project opened from simple view: proper margins, nothing wider than the screen */
+  .ios-sheet-body { overflow-x: hidden; padding: 0 18px calc(40px + env(safe-area-inset-bottom)); }
+  .ios-sheet-body > * { max-width: 100%; }
+  .ios-sheet-body img, .ios-sheet-body video, .ios-sheet-body iframe { max-width: 100%; height: auto; }
+}
