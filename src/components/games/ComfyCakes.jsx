@@ -310,17 +310,18 @@ export default function ComfyCakes({ probe, ctl, active = true }) {
   }[page];
 
   return (
-    <div className="cc2">
+    <div className="cc2 console">
+      <div className="console-top" aria-hidden="true"><i className="console-led" /><span>COMFY CAKES</span><em>DE1-SoC</em></div>
       <canvas
         ref={canvasRef} width={W} height={H} className="cc2-canvas"
         onPointerDown={() => { if (g.current.state === 'IDLE') key(g.current.instructions ? 'Enter' : 'other'); }}
         aria-label={`Comfy Cakes. ${hint}${s.target ? ` Order: ${SHAPES[order.shape]} ${BATTERS[order.batter]} cake, ${FROSTS[order.frost]} frosting, ${TOPS[order.top]} topping.` : ''}`}
       />
       <div className="cc2-keys" aria-label="Keyboard">
-        {['1', '2', '3', '0'].map((k) => (
-          <button key={k} className="cc2-key" onPointerDown={(e) => { e.preventDefault(); key(k); }}>{k}</button>
+        {[['1', 'top'], ['2', 'middle'], ['3', 'bottom'], ['0', 'none']].map(([k, sub]) => (
+          <button key={k} className="cc2-key" data-sub={sub} aria-label={`${k}, ${sub}`} onPointerDown={(e) => { e.preventDefault(); key(k); }}>{k}</button>
         ))}
-        <button className="cc2-key cc2-enter" onPointerDown={(e) => { e.preventDefault(); key('Enter'); }}>Enter</button>
+        <button className="cc2-key cc2-enter" data-sub="start" onPointerDown={(e) => { e.preventDefault(); key('Enter'); }}>Enter</button>
         <button className="cc2-mute" onClick={() => setMuted((m) => !m)}>{muted ? 'Sound off' : 'Sound on'}</button>
       </div>
       <div className="gm-bar"><span>{hint}</span></div>

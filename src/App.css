@@ -3479,3 +3479,76 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .simple-section .page.sk { display: block; }
   .simple-section .sk-main { padding: 22px 18px; overflow: visible; }
 }
+
+/* ===== Games: handheld console on phones ===== */
+.console-top, .gm-pad { display: none; }
+@media (max-width: 768px) {
+  .gshell { display: flex; flex-direction: column; min-height: 100%; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); background: radial-gradient(120% 60% at 50% 0%, #6b1f35, #3a0e1c 70%); }
+  .gtabs { align-self: center; display: inline-flex; gap: 0; padding: 3px; margin: 0 0 12px; border-radius: 999px; background: rgba(253,246,240,0.12); border: 1px solid rgba(253,246,240,0.18); }
+  .gtabs > span { display: none; }
+  .gtabs button { border: none; background: none; color: #fdf6f0; font: 600 13px var(--ios); padding: 7px 16px; border-radius: 999px; text-decoration: none; }
+  .gtabs button.on { background: #e2c069; color: #3a0e1c; }
+  .gshell-row, .gshell-game { flex: 1; display: flex; flex-direction: column; }
+  .gshell.inspecting .gshell-row { display: block; }
+
+  /* console body */
+  .console {
+    flex: 1; display: flex; flex-direction: column; padding: 14px 14px 18px; border-radius: 26px 26px 46px 26px;
+    background: linear-gradient(165deg, #f7ede4 0%, #ecdccd 55%, #e2cdb9 100%); color: #3a0e1c;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -4px 0 rgba(107,31,53,0.12), 0 14px 30px rgba(0,0,0,0.35);
+  }
+  .console-top { display: flex; align-items: center; gap: 8px; padding: 2px 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #8b2942; }
+  .console-top span { font-weight: 700; }
+  .console-top em { margin-left: auto; font-style: normal; opacity: 0.6; }
+  .console-led { width: 8px; height: 8px; border-radius: 50%; background: #e0456f; box-shadow: 0 0 8px 2px rgba(224,69,111,0.7); animation: ledPulse 2.4s ease-in-out infinite; }
+  @keyframes ledPulse { 50% { opacity: 0.55; } }
+  .console canvas { border-radius: 10px !important; border: 8px solid #2b0c16 !important; box-shadow: inset 0 0 0 2px #000, 0 2px 0 rgba(255,255,255,0.6); background: #2b0c16; }
+
+  /* hint + note */
+  .console .gm-bar { justify-content: center; text-align: center; margin: 10px 4px 0; font-size: 11.5px; color: #6b1f35; min-height: 32px; }
+  .console .gm-note { order: 10; margin-top: 14px; text-align: center; font-size: 11.5px; color: #8b2942; opacity: 0.85; }
+
+  /* Comfy Cakes buttons: 4 round station buttons + a big start pill */
+  .cc2-keys { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 22px 10px; margin-top: 14px; }
+  .console .cc2-key {
+    width: 64px; height: 64px; border-radius: 50%; border: none; padding: 0; position: relative; margin-bottom: 14px;
+    font: 700 22px 'Space Mono', monospace; color: #fdf6f0; background: radial-gradient(circle at 35% 30%, #b8456a, #8b2942 60%, #6b1f35);
+    box-shadow: 0 5px 0 #4a1525, 0 8px 14px rgba(0,0,0,0.25); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .console .cc2-key:active { transform: translateY(4px); box-shadow: 0 1px 0 #4a1525, 0 3px 6px rgba(0,0,0,0.2); }
+  .console .cc2-key::after { content: attr(data-sub); position: absolute; left: 50%; top: calc(100% + 9px); transform: translateX(-50%); font: 700 9.5px 'Space Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8b2942; white-space: nowrap; }
+  .console .cc2-key[data-sub="none"] { background: radial-gradient(circle at 35% 30%, #f3d98f, #e2c069 60%, #c9a84c); color: #3a0e1c; box-shadow: 0 5px 0 #a8862f, 0 8px 14px rgba(0,0,0,0.2); }
+  .console .cc2-enter { grid-column: 1 / span 3; width: 100%; height: 46px; border-radius: 999px; margin: 0; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase;
+    background: linear-gradient(180deg, #4a1525, #2b0c16); box-shadow: 0 5px 0 #1a0510, 0 8px 14px rgba(0,0,0,0.3); }
+  .console .cc2-enter::after { display: none; }
+  .console .cc2-mute { align-self: center; justify-self: stretch; height: 46px; border-radius: 999px; border: 1.5px solid #c9a84c; background: rgba(255,255,255,0.4); color: #6b1f35; font: 700 11px 'Space Mono', monospace; padding: 0 10px; }
+
+  /* Gold Miner: timer up top, big start + drop buttons like a game pad */
+  .gm.console .gm-board { order: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .gm.console .gm-bar { margin: 0; flex: 1; justify-content: space-between; text-align: left; }
+  .gm.console .gm-bar > span { display: none; }
+  .gm.console .gm-bar button { border-radius: 999px; border: 1.5px solid #c9a84c; background: rgba(255,255,255,0.4); color: #6b1f35; font: 700 11px 'Space Mono', monospace; padding: 8px 12px; }
+  .gm-pad { order: 3; flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 0; }
+  .gm-pad button { position: relative; border: none; color: #fdf6f0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .gm-pad button::after { content: attr(data-sub); position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); font: 700 10px 'Space Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8b2942; white-space: nowrap; }
+  .gm-pad-start { width: 120px; height: 44px; border-radius: 999px; font: 700 14px 'Space Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase;
+    background: linear-gradient(180deg, #4a1525, #2b0c16); box-shadow: 0 5px 0 #1a0510, 0 8px 14px rgba(0,0,0,0.3); transform: rotate(-8deg); }
+  .gm-pad-drop { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3d98f, #e2c069 55%, #b8913a); color: #3a0e1c !important;
+    box-shadow: 0 6px 0 #8a6a22, 0 10px 18px rgba(0,0,0,0.3); }
+  .gm-pad-drop svg { width: 40px; height: 40px; }
+  .gm-pad button:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
+  .gm-pad-start:active { transform: rotate(-8deg) translateY(4px); }
+}
+@media (max-width: 768px) {
+  .cc2.console .console-top { order: 0; }
+  .cc2.console canvas { order: 1; }
+  .cc2.console .gm-bar { order: 2; }
+  .cc2.console .cc2-keys { order: 3; }
+  .console .cc2-mute, .gm.console .gm-bar button { white-space: nowrap; font-size: 10.5px; }
+  .retro-body:has(.gshell), .retro-win:has(.gshell) .retro-body { padding: 0 !important; background: #3a0e1c; }
+  .gshell { flex: 1; }
+}
+@media (max-width: 768px) {
+  .gshell.inspecting .gm-pad, .gshell.inspecting .cc2-keys { flex: none; padding-bottom: 26px; }
+  .gshell.inspecting .console { flex: none; margin-bottom: 12px; }
+}

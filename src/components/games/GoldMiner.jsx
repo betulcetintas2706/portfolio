@@ -348,7 +348,8 @@ export default function GoldMiner({ probe, ctl, active = true }) {
   }, []);
 
   return (
-    <div className="gm">
+    <div className="gm console">
+      <div className="console-top" aria-hidden="true"><i className="console-led" /><span>GOLD MINER</span><em>DE1-SoC</em></div>
       <canvas ref={canvasRef} width={W * 2} height={H * 2} className="gm-canvas" onPointerDown={tap} />
       <div className="gm-board">
         <div className="gm-hex" aria-label={`Timer ${timeShown} seconds`}>
@@ -358,6 +359,12 @@ export default function GoldMiner({ probe, ctl, active = true }) {
           <span>Enter to start · ↓ / Space / tap drops the hook</span>
           <button onClick={() => setMuted((m) => !m)}>{muted ? 'Sound off' : 'Sound on'}</button>
         </div>
+      </div>
+      <div className="gm-pad" aria-label="Controls">
+        <button className="gm-pad-start" data-sub="start" onPointerDown={(e) => { e.preventDefault(); press('enter'); }}>Enter</button>
+        <button className="gm-pad-drop" data-sub="drop hook" aria-label="Drop the hook" onPointerDown={(e) => { e.preventDefault(); press('down'); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M6 12l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
       </div>
       <div className="gm-note">Large gold +200 · medium gold +50 · large rock −20 · medium rock −10. Built in Verilog on a DE1-SoC with Sehreen Basara.</div>
     </div>
