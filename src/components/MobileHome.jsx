@@ -30,8 +30,33 @@ const A = {
 
 const DOCK = [A.projects, A.experience, A.resume, A.contact];
 
+// the lock screen shows once per visit, not every time you come back to the home screen
+let unlockedThisVisit = false;
+
+// What happens when someone tries to delete an app in wiggle mode
+const NO_DELETE = {
+  Welcome: 'Rude. It literally says welcome.',
+  About: 'Deleting About? But you just met.',
+  Experience: "You can't delete Betül's experience. She worked very hard for that.",
+  Projects: 'Nice try. All 15+ projects are staying right here.',
+  Skills: 'Skills cannot be uninstalled. Only upgraded.',
+  Awards: 'Those trophies are glued down. Harvard said so.',
+  Contact: 'Then how would you email her about that internship?',
+  'Résumé': "The résumé stays. It's how you hire her.",
+  Terminal: 'sudo rm -rf betul\npermission denied.',
+  GitHub: 'The commits are forever.',
+  LinkedIn: "She'd rather you connect. Not delete.",
+  Devpost: 'Five hackathon wins live in there. Not today.',
+  Gallery: 'Delete the cats?? Absolutely not.',
+  Movies: 'Movie night is non-negotiable.',
+  Music: "But who's going to play Sen İstanbul'sun?",
+  'Gold Miner': 'This game took a whole FPGA to build. It stays.',
+  'Comfy Cakes': 'The cakes are FPGA-baked and very much staying.',
+};
+
 // Turkish coffee fortunes: every one is a real fact about me.
 const FORTUNES = [
+  // true facts
   'I see a girl who moved from Turkey to Iraq to Canada by the age of 13.',
   'I see a first place trophy from Harvard HSIL, for an app called Meducine.',
   'I see a chip that spots market crashes in 80 nanoseconds. Its name is NanoTrade.',
@@ -40,7 +65,21 @@ const FORTUNES = [
   'I see a cake shop rebuilt in Verilog on an FPGA. Comfy Cakes.',
   'I see an underwater robot, and someone writing its ROS 2 software.',
   'I see 5 hackathon awards in one year.',
+  'I see a circuit squeezed into a wristband. It said it was impossible. It was wrong.',
+  // goals
+  'I see a health tech company with my name on the founder line.',
+  'I see me leading a tech team one day. In Toronto or San Francisco.',
   'I see Summer 2027... and an internship with my name on it.',
+  // engineering humour
+  'I see a bug. It was a missing semicolon all along.',
+  'I see a merge conflict in your future. Breathe.',
+  'I see tests passing on the first try. ...the cup is joking.',
+  'I see a 3 a.m. breakthrough, powered by Turkish coffee.',
+  'I see an LED finally blinking. Someone screams. It is joy.',
+  'I see "it works on my machine" in your future. Deploy anyway.',
+  'I see you hiring me. The coffee is never wrong.',
+  'I see a timing violation. The FPGA forgives you. Eventually.',
+  'I see a hackathon, zero sleep, and a demo that works exactly once. On stage.',
 ];
 
 function Fortune() {
@@ -86,7 +125,9 @@ function Tile({ app }) {
 
 export default function MobileHome({ showPage, onSimple }) {
   const [page, setPage] = useState(0);
-  const [locked, setLocked] = useState(true); // every visit starts on the lock screen
+  const [locked, setLockedRaw] = useState(() => !unlockedThisVisit); // each visit starts on the lock screen
+  const setLocked = (v) => { if (!v) unlockedThisVisit = true; setLockedRaw(v); };
+  const [noDel, setNoDel] = useState(null); // app the visitor tried to delete
   const [wiggle, setWiggle] = useState(false);
   const pressTimer = useRef(null);
   const longPressed = useRef(false);
@@ -152,14 +193,31 @@ export default function MobileHome({ showPage, onSimple }) {
   const App = ({ app, label = true }) => (
     <button className="m-app" onClick={(e) => openFrom(app, e.currentTarget.querySelector('.m-icon'))} aria-label={app.label}
       onTouchStart={pressStart} onTouchEnd={pressEnd} onTouchMove={pressEnd} onContextMenu={(e) => e.preventDefault()}>
-      <span className="m-icon"><Tile app={app} /></span>
+      <span className="m-icon">
+        <Tile app={app} />
+        {wiggle && (
+          <span className="m-del" role="button" aria-label={`Delete ${app.label}`}
+            onClick={(e) => { e.stopPropagation(); setNoDel(app.label); track(`mobile/try-delete/${app.label}`); }}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 10h8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+          </span>
+        )}
+      </span>
       {label && <span className="m-label">{app.label}</span>}
     </button>
   );
 
   return (
-    <div className={`mobile-home${wiggle ? ' wiggle' : ''}`} onClick={(e) => { if (wiggle && !e.target.closest('.m-app') && !e.target.closest('.m-done')) { longPressed.current = false; setWiggle(false); } }}>
-      {locked && <LockScreen onUnlock={() => setLocked(false)} />}
+    <div className={`mobile-home${wiggle ? ' wiggle' : ''}`} onClick={(e) => { if (wiggle && !noDel && !e.target.closest('.m-app') && !e.target.closest('.m-done') && !e.target.closest('.m-alert-back')) { longPressed.current = false; setWiggle(false); } }}>
+      {locked && <LockScreen onUnlock={() => setLocked(false)} onSimple={() => { setLocked(false); onSimple(); }} />}
+      {noDel && (
+        <div className="m-alert-back" onClick={(e) => { e.stopPropagation(); setNoDel(null); }}>
+          <div className="m-alert" role="alertdialog" aria-label={`Can't delete ${noDel}`} onClick={(e) => e.stopPropagation()}>
+            <b>Can't Delete "{noDel}"</b>
+            <p>{(NO_DELETE[noDel] || 'Betül built this with love (and a little Verilog). It stays.').split('\n').map((l) => <span key={l}>{l}</span>)}</p>
+            <button onClick={() => setNoDel(null)}>Fair enough</button>
+          </div>
+        </div>
+      )}
       {wiggle && <button className="m-done" onClick={() => { longPressed.current = false; setWiggle(false); }}>Done</button>}
       <div className="m-pages" ref={pagesRef} onScroll={onScroll} style={{ '--m-scale': scale }}>
         {/* Screen 1: Home */}
@@ -238,7 +296,11 @@ export default function MobileHome({ showPage, onSimple }) {
         {/* Screen 3: Fun */}
         <section className="m-page" aria-label="Fun">
           <div className="m-grid">
-            <div className="m-w m-w-4x2 m-wrap m-media"><MediaWidget /></div>
+            <div className="m-w m-w-4x2 m-wrap m-media"
+              onClick={(e) => { if (!e.target.closest('button, .media-progress')) open(A.music); }}>
+              <MediaWidget />
+              <span className="m-media-hint">Tap for all songs</span>
+            </div>
 
             <App app={A.gallery} />
             <App app={A.movies} />

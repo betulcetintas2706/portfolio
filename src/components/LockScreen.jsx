@@ -1,23 +1,81 @@
 import { useEffect, useRef, useState } from 'react';
+import { personalInfo } from '../data/portfolioData';
 import { actions } from '../lib/actions';
 import { track } from '../lib/track';
 
 // Real wins, shown as lock screen notifications. Tapping one unlocks and opens that project.
 const NOTES = [
-  { app: 'Harvard HSIL', when: '2026', title: '1st place, Toronto Hub', body: 'Meducine, an AI health literacy app. Top 120 globally.', project: 'Meducine', icon: './meducine/icon.png' },
-  { app: 'Hack Canada', when: '2026', title: '3rd of 600+ and Google Build with AI winner', body: '49th, an AI settlement assistant for newcomers.', project: '49th', icon: './49th.png' },
-  { app: 'Hackville', when: '2026', title: '2nd place', body: 'VYBE', project: 'VYBE', icon: './vybe.png' },
-  { app: 'UofT IEEE IC Hackathon', when: '2026', title: '3rd place, ASIC', body: 'NanoTrade flags market anomalies in 80 ns.', project: 'NanoTrade', icon: './nanotrade.png' },
+  { id: 'hsil', app: 'Harvard HSIL', when: '2026', title: '1st place, Toronto Hub', body: 'Meducine, an AI health literacy app. Top 120 globally.', project: 'Meducine', icon: './meducine/icon.png' },
+  { id: 'hackcanada', app: 'Hack Canada', when: '2026', title: '3rd of 600+ and Google Build with AI winner', body: '49th, an AI settlement assistant for newcomers.', project: '49th', icon: './49th.png' },
+  { id: 'hackville', app: 'Hackville', when: '2026', title: '2nd place', body: 'VYBE', project: 'VYBE', icon: './vybe.png' },
+  { id: 'ieee', app: 'UofT IEEE IC Hackathon', when: '2026', title: '3rd place, ASIC', body: 'NanoTrade flags market anomalies in 80 ns.', project: 'NanoTrade', icon: './nanotrade.png' },
 ];
 
-export default function LockScreen({ onUnlock }) {
+// One notification: falls in, swipe it sideways to clear it, tap to open the project.
+function Note({ n, delay, onOpen, onClear }) {
+  const [dx, setDx] = useState(0);
+  const [gone, setGone] = useState(false);
+  const t = useRef(null); // { x, y, axis }
+  const dxRef = useRef(0);
+  const moved = useRef(false);
+
+  const clear = (dir = -1) => {
+    setGone(true);
+    setDx(dir * 480);
+    setTimeout(() => onClear(n.id), 260);
+  };
+
+  const start = (e) => { const p = e.touches[0]; t.current = { x: p.clientX, y: p.clientY, axis: null }; moved.current = false; };
+  const move = (e) => {
+    if (!t.current) return;
+    const p = e.touches[0];
+    const mx = p.clientX - t.current.x;
+    const my = p.clientY - t.current.y;
+    if (!t.current.axis && (Math.abs(mx) > 8 || Math.abs(my) > 8)) t.current.axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+    if (t.current.axis === 'x') {
+      e.stopPropagation(); // sideways swipe clears the note, it does not unlock
+      moved.current = true;
+      dxRef.current = mx;
+      setDx(mx);
+    }
+  };
+  const end = (e) => {
+    if (t.current?.axis === 'x') {
+      e.stopPropagation();
+      if (Math.abs(dxRef.current) > 90) clear(Math.sign(dxRef.current)); else setDx(0);
+    }
+    t.current = null;
+    dxRef.current = 0;
+  };
+
+  return (
+    <div className={`lock-note-wrap${gone ? ' gone' : ''}`} style={{ '--d': `${delay}s` }}>
+      <span className="lock-note-clear" style={{ opacity: Math.min(1, Math.abs(dx) / 90) }} aria-hidden="true">Clear</span>
+      <button
+        className="lock-note"
+        style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: t.current ? 'none' : undefined }}
+        onTouchStart={start} onTouchMove={move} onTouchEnd={end}
+        onClick={(e) => { e.stopPropagation(); if (moved.current) { moved.current = false; return; } onOpen(n); }}
+      >
+        <img src={n.icon} alt="" />
+        <span className="lock-note-text">
+          <span className="lock-note-head"><b>{n.app}</b><em>{n.when}</em></span>
+          <strong>{n.title}</strong>
+          <small>{n.body}</small>
+        </span>
+      </button>
+      <button className="lock-note-x" aria-label={`Clear ${n.app} notification`} onClick={(e) => { e.stopPropagation(); clear(1); }}>×</button>
+    </div>
+  );
+}
+
+export default function LockScreen({ onUnlock, onSimple }) {
   const [now, setNow] = useState(new Date());
   const [drag, setDrag] = useState(0);
   const [leaving, setLeaving] = useState(false);
+  const [notes, setNotes] = useState(NOTES.map((n) => n.id));
   const start = useRef(null);
   const dragRef = useRef(0);
-  const [showNotes, setShowNotes] = useState(false);
-  const [torch, setTorch] = useState(false);
 
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 10000); return () => clearInterval(id); }, []);
 
@@ -44,6 +102,7 @@ export default function LockScreen({ onUnlock }) {
 
   const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, '');
   const date = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
+  const shown = NOTES.filter((n) => notes.includes(n.id));
 
   return (
     <div
@@ -53,51 +112,28 @@ export default function LockScreen({ onUnlock }) {
       onMouseDown={onStart} onMouseMove={onMove} onMouseUp={onEnd}
       role="dialog" aria-label="Lock screen. Swipe up to open."
     >
+      <img className="lock-eye" src="./stickers/evil-eye.png" alt="" />
       <div className="lock-top">
         <div className="lock-date">{date}</div>
         <div className="lock-time">{time}</div>
+        <div className="lock-name">{personalInfo.name} {personalInfo.lastName} <span>· Open to Summer 2027</span></div>
       </div>
 
-      <div className={`lock-notes${showNotes ? ' open' : ''}`}>
-        {!showNotes ? (
-          <button className="lock-stack" onClick={(e) => { e.stopPropagation(); setShowNotes(true); }} aria-label={`${NOTES.length} notifications. Tap to see them.`}>
-            <span className="lock-note lock-note-top">
-              <img src={NOTES[0].icon} alt="" />
-              <span className="lock-note-text">
-                <span className="lock-note-head"><b>{NOTES[0].app}</b><em>{NOTES[0].when}</em></span>
-                <strong>{NOTES[0].title}</strong>
-              </span>
-            </span>
-            <i className="lock-stack-l1" /><i className="lock-stack-l2" />
-            <small>{NOTES.length - 1} more wins · tap</small>
-          </button>
-        ) : (
-          <>
-            <button className="lock-hide" onClick={(e) => { e.stopPropagation(); setShowNotes(false); }}>Show less</button>
-            {NOTES.map((n, i) => (
-              <button key={n.app} className="lock-note" style={{ '--d': `${i * 0.06}s` }}
-                onClick={(e) => { e.stopPropagation(); unlock(() => actions.project(n.project)); }}>
-                <img src={n.icon} alt="" />
-                <span className="lock-note-text">
-                  <span className="lock-note-head"><b>{n.app}</b><em>{n.when}</em></span>
-                  <strong>{n.title}</strong>
-                  <small>{n.body}</small>
-                </span>
-              </button>
-            ))}
-          </>
+      <div className="lock-notes">
+        {shown.length > 1 && (
+          <button className="lock-clear-all" onClick={(e) => { e.stopPropagation(); setNotes([]); }}>Clear all</button>
         )}
+        {shown.map((n) => (
+          <Note key={n.id} n={n} delay={0.9 + NOTES.indexOf(n) * 0.7}
+            onOpen={(x) => unlock(() => actions.project(x.project))}
+            onClear={(id) => setNotes((s) => s.filter((k) => k !== id))} />
+        ))}
       </div>
 
-      <div className="lock-corner-btns">
-        <button className={`lock-round${torch ? ' on' : ''}`} aria-label="Flashlight" onClick={(e) => { e.stopPropagation(); setTorch((t) => !t); }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8v4l-2 3v11a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2V9L8 6V2z" fill="currentColor" /><circle cx="12" cy="13" r="1.3" fill="#f6ece3" /></svg>
-        </button>
-        <button className="lock-round" aria-label="Camera: open my gallery" onClick={(e) => { e.stopPropagation(); unlock(() => window.dispatchEvent(new CustomEvent('open-extra', { detail: 'gallery' }))); }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.6-2.2h6.8L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="currentColor" /><circle cx="12" cy="13" r="3.6" fill="#f6ece3" /><circle cx="12" cy="13" r="2.2" fill="currentColor" /></svg>
-        </button>
-      </div>
-      {torch && <div className="lock-torch" aria-hidden="true" />}
+      <button className="lock-simple" onClick={(e) => { e.stopPropagation(); track('mobile/lock-simple'); onSimple?.(); }}>
+        Simple view
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
 
       <button className="lock-swipe" onClick={() => unlock()}>
         <span>Swipe up to open</span>
