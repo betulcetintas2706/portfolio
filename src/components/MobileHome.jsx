@@ -128,6 +128,37 @@ export default function MobileHome({ showPage, onSimple }) {
   const [locked, setLockedRaw] = useState(() => !unlockedThisVisit); // each visit starts on the lock screen
   const setLocked = (v) => { if (!v) unlockedThisVisit = true; setLockedRaw(v); };
   const [noDel, setNoDel] = useState(null); // app the visitor tried to delete
+  // first-time guide: shows after unlocking until the visitor finishes or skips it once (?guide=1 shows it again)
+  const [guide, setGuide] = useState(null);
+  const guideWanted = () => {
+    try {
+      if (new URLSearchParams(window.location.search).has('guide')) return true;
+      return localStorage.getItem('seenPhoneGuide') !== '1';
+    } catch { return true; }
+  };
+  const [ringRect, setRingRect] = useState(null);
+  useEffect(() => {
+    setRingRect(null);
+    if (guide !== 2 && guide !== 3) return undefined;
+    const t = setTimeout(() => {
+      const el = document.querySelector(guide === 2 ? '.m-page .m-app[aria-label="About"] .m-icon' : '.m-dock');
+      if (el) { const r = el.getBoundingClientRect(); setRingRect({ left: r.left, top: r.top, width: r.width, height: r.height }); }
+    }, 450);
+    return () => clearTimeout(t);
+  }, [guide]);
+  const endGuide = (how) => {
+    setGuide(null);
+    try { localStorage.setItem('seenPhoneGuide', '1'); } catch { /* ignore */ }
+    track(`mobile/guide-${how}`);
+  };
+  useEffect(() => {
+    if (!locked && guide === null && guideWanted() && !window.__guideShown) {
+      window.__guideShown = true;
+      const t = setTimeout(() => setGuide(0), 500);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [locked]);
   const [wiggle, setWiggle] = useState(false);
   const pressTimer = useRef(null);
   const longPressed = useRef(false);
@@ -166,7 +197,7 @@ export default function MobileHome({ showPage, onSimple }) {
     const el = pagesRef.current;
     if (!el) return;
     const p = Math.round(el.scrollLeft / el.clientWidth);
-    if (p !== page) { setPage(p); track(`mobile/screen-${p + 1}`); }
+    if (p !== page) { setPage(p); track(`mobile/screen-${p + 1}`); if (guide === 0 && p > 0) setGuide(1); }
   };
   const goTo = (p) => {
     const el = pagesRef.current;
@@ -209,6 +240,41 @@ export default function MobileHome({ showPage, onSimple }) {
   return (
     <div className={`mobile-home${wiggle ? ' wiggle' : ''}`} onClick={(e) => { if (wiggle && !noDel && !e.target.closest('.m-app') && !e.target.closest('.m-done') && !e.target.closest('.m-alert-back')) { longPressed.current = false; setWiggle(false); } }}>
       {locked && <LockScreen onUnlock={() => setLocked(false)} onSimple={() => { setLocked(false); onSimple(); }} />}
+      {guide !== null && (() => {
+        const steps = [
+          { k: 'swipe', title: 'Swipe left', text: 'There are 3 screens: Home, Work and Fun. Swipe left to see the others.' },
+          { k: 'tap', title: 'Tap to open', text: 'Every app and widget opens something. The coffee cup reads your fortune.' },
+          { k: 'hold', title: 'Hold an app', text: 'Press and hold any app for a little surprise.' },
+          { k: 'dock', title: 'The dock', text: 'Projects, Experience, Résumé and Contact are always down here.' },
+        ];
+        const st = steps[guide];
+        const last = guide === steps.length - 1;
+        return (
+          <div className={`m-guide m-guide-${st.k}`} role="dialog" aria-label="Quick guide">
+            {st.k === 'swipe' && <div className="m-guide-hand" aria-hidden="true"><i /><svg viewBox="0 0 48 48"><path d="M20 44c-3-4-9-10-9-14 0-2 2-3 4-2l4 3V10a3 3 0 0 1 6 0v12l1-.2a3 3 0 0 1 4 1.5 3 3 0 0 1 4 1.5 3 3 0 0 1 4 2V36c0 4-2 8-4 8H20z" fill="#fdf6f0" stroke="#3a0e1c" strokeWidth="2" strokeLinejoin="round" /></svg></div>}
+            {(st.k === 'hold' || st.k === 'dock') && ringRect && (() => {
+              const r = ringRect;
+              const pad = st.k === 'hold' ? 6 : 4;
+              return <div className={`m-guide-ring${st.k === 'dock' ? ' is-dock' : ''}`} aria-hidden="true"
+                style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />;
+            })()}
+            <div className="m-guide-card" style={st.k === 'hold' && ringRect ? { top: ringRect.top + ringRect.height + 30, bottom: 'auto' } : undefined}>
+              <div className="m-guide-steps">{steps.map((x, i) => <i key={x.k} className={i === guide ? 'on' : ''} />)}</div>
+              <b>{st.title}</b>
+              <p>{st.text}</p>
+              <div className="m-guide-btns">
+                <button className="m-guide-skip" onClick={() => endGuide('skip')}>Skip</button>
+                <button className="m-guide-next" onClick={() => {
+                  if (last) { endGuide('done'); goTo(0); return; }
+                  if (guide === 0) goTo(1);
+                  if (guide === 1) goTo(0);
+                  setGuide(guide + 1);
+                }}>{last ? 'Got it' : 'Next'}</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {noDel && (
         <div className="m-alert-back" onClick={(e) => { e.stopPropagation(); setNoDel(null); }}>
           <div className="m-alert" role="alertdialog" aria-label={`Can't delete ${noDel}`} onClick={(e) => e.stopPropagation()}>
@@ -219,7 +285,7 @@ export default function MobileHome({ showPage, onSimple }) {
         </div>
       )}
       {wiggle && <button className="m-done" onClick={() => { longPressed.current = false; setWiggle(false); }}>Done</button>}
-      <div className="m-pages" ref={pagesRef} onScroll={onScroll} style={{ '--m-scale': scale }}>
+      <div className={`m-pages${guide === 0 ? ' peek' : ''}`} ref={pagesRef} onScroll={onScroll} style={{ '--m-scale': scale }}>
         {/* Screen 1: Home */}
         <section className="m-page" aria-label="Home">
           <div className="m-grid">

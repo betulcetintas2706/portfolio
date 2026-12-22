@@ -142,15 +142,18 @@ export default function LockScreen({ onUnlock, onSimple }) {
         ))}
       </div>
 
-      <button className="lock-simple" onClick={(e) => { e.stopPropagation(); track('mobile/lock-simple'); onSimple?.(); }}>
-        Simple view
-        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
-
-      <button className="lock-swipe" onClick={() => unlock()}>
-        <span>Swipe up to open</span>
-        <i />
-      </button>
+      <div className="lock-bottom">
+        <button className="lock-simple" onClick={(e) => { e.stopPropagation(); track('mobile/lock-simple'); onSimple?.(); }} aria-label="Open the simple view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          <span>Simple</span>
+        </button>
+        <button className="lock-swipe" onClick={() => unlock()}>
+          <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M3 11l9-8 9 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>Swipe up to open</span>
+          <i />
+        </button>
+        <span className="lock-bottom-spacer" aria-hidden="true" />
+      </div>
     </div>
   );
 }
