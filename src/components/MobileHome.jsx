@@ -7,6 +7,7 @@ import { track } from '../lib/track';
 import { actions } from '../lib/actions';
 import Greeting from './Greeting';
 import LockScreen from './LockScreen';
+import Spotlight from './Spotlight';
 import { projects } from '../data/portfolioData';
 import { Icon as ProjectIcon, inFilter, name as projName } from './pages/ProjectsPage';
 
@@ -136,33 +137,15 @@ const LIB = [
   { key: 'Design', label: 'Design & Community', list: () => projects.filter((p) => inFilter(p, 'Design') || !(p.cats || []).length) },
 ];
 
-function AppLibrary({ onOpenFolder, onOpenProject }) {
-  const [q, setQ] = useState('');
-  const term = q.trim().toLowerCase();
-  const hits = term
-    ? projects.filter((p) => [p.title, p.desc, ...(p.tags || []), ...(p.cats || []), p.award || ''].join(' ').toLowerCase().includes(term))
-      .sort((a, b) => a.title.localeCompare(b.title))
-    : [];
+function AppLibrary({ onOpenFolder, onSearch }) {
   return (
     <>
-      <label className="m-lib-search">
+      <button className="m-lib-search" onClick={onSearch} aria-label="Search projects, skills and pages">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="App Library" aria-label="Search projects" enterKeyHint="search" />
-        {q
-          ? <button type="button" className="m-lib-clear" onClick={() => setQ('')} aria-label="Clear search">×</button>
-          : <span>{projects.length} projects</span>}
-      </label>
-      {term ? (
-        <div className="m-lib-results">
-          {hits.length === 0 && <p className="m-lib-none">No projects match "{q}".</p>}
-          {hits.map((p) => (
-            <button key={p.title} className="m-lib-row" onClick={() => onOpenProject(p.title)}>
-              <span className="m-lib-ic"><ProjectIcon p={p} /></span>
-              <span className="m-lib-row-text"><b>{projName(p.title)}</b><small>{(p.tags || []).slice(0, 3).join(' · ')}</small></span>
-            </button>
-          ))}
-        </div>
-      ) : LIB.map((f) => {
+        App Library
+        <span>{projects.length} projects</span>
+      </button>
+      {LIB.map((f) => {
         const list = f.list();
         const big = list.slice(0, 3);
         const rest = list.slice(3, 7);
@@ -188,6 +171,7 @@ export default function MobileHome({ showPage, onSimple }) {
   const setLocked = (v) => { if (!v) unlockedThisVisit = true; setLockedRaw(v); };
   const [noDel, setNoDel] = useState(null); // app the visitor tried to delete
   // Control Center (pull down from the top right) and a one-time text from Betül
+  const [search, setSearch] = useState(false); // one Spotlight search for the whole phone
   const [folder, setFolder] = useState(null); // App Library folder that is open
   const [cc, setCcRaw] = useState(false);
   const setCc = (v) => { if (v) window.dispatchEvent(new Event('ask-track')); setCcRaw(v); };
@@ -462,6 +446,7 @@ export default function MobileHome({ showPage, onSimple }) {
           </div>
         );
       })()}
+      {search && <Spotlight onClose={() => setSearch(false)} />}
       {folder && (() => {
         const f = LIB.find((x) => x.key === folder);
         const list = f.list();
@@ -605,7 +590,7 @@ export default function MobileHome({ showPage, onSimple }) {
         {/* Screen 4: App Library, every project as an app */}
         <section className="m-page" aria-label="App Library">
           <div className="m-grid m-lib">
-            <AppLibrary onOpenFolder={(k) => { setFolder(k); track(`mobile/library-${k}`); }} onOpenProject={(t) => { track(`project/${t}`); actions.project(t); }} />
+            <AppLibrary onOpenFolder={(k) => { setFolder(k); track(`mobile/library-${k}`); }} onSearch={() => { setSearch(true); track('mobile/search'); }} />
           </div>
         </section>
       </div>
@@ -614,7 +599,10 @@ export default function MobileHome({ showPage, onSimple }) {
         {[0, 1, 2, 3].map((p) => (
           <button key={p} className={p === page ? 'on' : ''} onClick={() => goTo(p)} aria-label={`Screen ${p + 1}`} />
         ))}
-        <button className="m-search-pill" onClick={() => window.dispatchEvent(new CustomEvent('open-launcher', { detail: '' }))}>⌕ Search</button>
+        <button className="m-search-pill" onClick={() => { setSearch(true); track('mobile/search'); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.6" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+          Search
+        </button>
       </div>
 
       <nav className="m-dock">
