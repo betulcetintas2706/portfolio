@@ -32,6 +32,7 @@ const DOCK = [A.projects, A.experience, A.resume, A.contact];
 
 // the lock screen shows once per visit, not every time you come back to the home screen
 let unlockedThisVisit = false;
+let bannerShown = false; // the 'text from Betül' shows once per visit
 
 // What happens when someone tries to delete an app in wiggle mode
 const NO_DELETE = {
@@ -128,20 +129,46 @@ export default function MobileHome({ showPage, onSimple }) {
   const [locked, setLockedRaw] = useState(() => !unlockedThisVisit); // each visit starts on the lock screen
   const setLocked = (v) => { if (!v) unlockedThisVisit = true; setLockedRaw(v); };
   const [noDel, setNoDel] = useState(null); // app the visitor tried to delete
+  // Control Center (pull down from the top right) and a one-time text from Betül
+  const [cc, setCc] = useState(false);
+  const [night, setNight] = useState(false);
+  const [dim, setDim] = useState(100);
+  const [song, setSong] = useState({ playing: false, title: '' });
+  const [banner, setBanner] = useState(false);
+  const ccStart = useRef(null);
+  useEffect(() => {
+    const onTrack = (e) => setSong((st) => ({ ...st, playing: !!e.detail?.playing, idx: e.detail?.idx }));
+    window.addEventListener('track-state', onTrack);
+    return () => window.removeEventListener('track-state', onTrack);
+  }, []);
+  useEffect(() => {
+    if (locked || bannerShown) return undefined;
+    const t = setTimeout(() => { bannerShown = true; setBanner(true); track('mobile/banner-shown'); }, 20000);
+    return () => clearTimeout(t);
+  }, [locked]);
+  useEffect(() => {
+    if (!banner) return undefined;
+    const t = setTimeout(() => setBanner(false), 9000);
+    return () => clearTimeout(t);
+  }, [banner]);
+  const ccTouchStart = (e) => {
+    const p = e.touches[0];
+    if (p.clientY < 46 && p.clientX > window.innerWidth * 0.55) ccStart.current = p.clientY; else ccStart.current = null;
+  };
+  const ccTouchMove = (e) => {
+    if (ccStart.current === null) return;
+    if (e.touches[0].clientY - ccStart.current > 50) { ccStart.current = null; setCc(true); track('mobile/control-center'); }
+  };
   // first-time guide: shows after unlocking until the visitor finishes or skips it once (?guide=1 shows it again)
   const [guide, setGuide] = useState(null);
-  const guideWanted = () => {
-    try {
-      if (new URLSearchParams(window.location.search).has('guide')) return true;
-      return localStorage.getItem('seenPhoneGuide') !== '1';
-    } catch { return true; }
-  };
+  const guideWanted = () => true; // the tour plays on every visit (once per page load)
   const [ringRect, setRingRect] = useState(null);
   useEffect(() => {
     setRingRect(null);
-    if (guide !== 2 && guide !== 3) return undefined;
+    const SEL = { 2: '.m-page .m-app[aria-label="About"] .m-icon', 3: '.m-cc-handle', 4: '.m-dock .m-app[aria-label="Contact"] .m-icon', 5: '.m-dock' };
+    if (!SEL[guide]) return undefined;
     const t = setTimeout(() => {
-      const el = document.querySelector(guide === 2 ? '.m-page .m-app[aria-label="About"] .m-icon' : '.m-dock');
+      const el = document.querySelector(SEL[guide]);
       if (el) { const r = el.getBoundingClientRect(); setRingRect({ left: r.left, top: r.top, width: r.width, height: r.height }); }
     }, 450);
     return () => clearTimeout(t);
@@ -238,27 +265,30 @@ export default function MobileHome({ showPage, onSimple }) {
   );
 
   return (
-    <div className={`mobile-home${wiggle ? ' wiggle' : ''}`} onClick={(e) => { if (wiggle && !noDel && !e.target.closest('.m-app') && !e.target.closest('.m-done') && !e.target.closest('.m-alert-back')) { longPressed.current = false; setWiggle(false); } }}>
+    <div className={`mobile-home${wiggle ? ' wiggle' : ''}${night ? ' night' : ''}`} onTouchStart={ccTouchStart} onTouchMove={ccTouchMove} onClick={(e) => { if (wiggle && !noDel && !e.target.closest('.m-app') && !e.target.closest('.m-done') && !e.target.closest('.m-alert-back')) { longPressed.current = false; setWiggle(false); } }}>
       {locked && <LockScreen onUnlock={() => setLocked(false)} onSimple={() => { setLocked(false); onSimple(); }} />}
       {guide !== null && (() => {
         const steps = [
           { k: 'swipe', title: 'Swipe left', text: 'There are 3 screens: Home, Work and Fun. Swipe left to see the others.' },
           { k: 'tap', title: 'Tap to open', text: 'Every app and widget opens something. The coffee cup reads your fortune.' },
           { k: 'hold', title: 'Hold an app', text: 'Press and hold any app for a little surprise.' },
-          { k: 'dock', title: 'The dock', text: 'Projects, Experience, Résumé and Contact are always down here.' },
+          { k: 'cc', title: 'Control Center', text: 'Pull down from the top right corner, or tap the little handle, for Night mode, music and more.' },
+          { k: 'chat', title: 'Text me', text: 'Contact opens like iMessage. Say hi and I will write back.' },
+          { k: 'dock', title: 'The dock', text: 'Projects, Experience, Résumé and Contact are always down here. Enjoy!' },
         ];
         const st = steps[guide];
         const last = guide === steps.length - 1;
         return (
           <div className={`m-guide m-guide-${st.k}`} role="dialog" aria-label="Quick guide">
             {st.k === 'swipe' && <div className="m-guide-hand" aria-hidden="true"><i /><svg viewBox="0 0 48 48"><path d="M20 44c-3-4-9-10-9-14 0-2 2-3 4-2l4 3V10a3 3 0 0 1 6 0v12l1-.2a3 3 0 0 1 4 1.5 3 3 0 0 1 4 1.5 3 3 0 0 1 4 2V36c0 4-2 8-4 8H20z" fill="#fdf6f0" stroke="#3a0e1c" strokeWidth="2" strokeLinejoin="round" /></svg></div>}
-            {(st.k === 'hold' || st.k === 'dock') && ringRect && (() => {
+            {['hold', 'cc', 'chat', 'dock'].includes(st.k) && ringRect && (() => {
               const r = ringRect;
-              const pad = st.k === 'hold' ? 6 : 4;
+              const pad = st.k === 'dock' ? 4 : 6;
+              const round = st.k === 'chat';
               return <div className={`m-guide-ring${st.k === 'dock' ? ' is-dock' : ''}`} aria-hidden="true"
-                style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />;
+                style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2, borderRadius: round ? 20 : undefined }} />;
             })()}
-            <div className="m-guide-card" style={st.k === 'hold' && ringRect ? { top: ringRect.top + ringRect.height + 30, bottom: 'auto' } : undefined}>
+            <div className="m-guide-card" style={(st.k === 'hold' || st.k === 'cc') && ringRect ? { top: ringRect.top + ringRect.height + 30, bottom: 'auto' } : undefined}>
               <div className="m-guide-steps">{steps.map((x, i) => <i key={x.k} className={i === guide ? 'on' : ''} />)}</div>
               <b>{st.title}</b>
               <p>{st.text}</p>
@@ -275,6 +305,64 @@ export default function MobileHome({ showPage, onSimple }) {
           </div>
         );
       })()}
+      <button className="m-cc-handle" aria-label="Open Control Center" onClick={() => { setCc(true); track('mobile/control-center'); }}><i /><i /></button>
+      {dim < 100 && <div className="m-dimmer" style={{ opacity: (100 - dim) / 140 }} aria-hidden="true" />}
+
+      {banner && (
+        <button className="m-banner" onClick={() => { setBanner(false); track('mobile/banner-tap'); window.open(personalInfo.resume, '_blank', 'noopener'); }}
+          onTouchStart={(e) => { e.currentTarget.dataset.y = e.touches[0].clientY; }}
+          onTouchMove={(e) => { if (e.touches[0].clientY - e.currentTarget.dataset.y < -25) setBanner(false); }}>
+          <img src={personalInfo.photo} alt="" />
+          <span className="m-banner-text">
+            <span className="m-banner-head"><b>Betül</b><em>now</em></span>
+            <span>thanks for stopping by! want my résumé?</span>
+          </span>
+        </button>
+      )}
+
+      {cc && (
+        <div className="m-cc" onClick={() => setCc(false)} role="dialog" aria-label="Control Center">
+          <div className="m-cc-grid" onClick={(e) => e.stopPropagation()}>
+            <div className="m-cc-tile m-cc-music">
+              <small>{song.playing ? 'Now playing' : 'Music'}</small>
+              <b>{song.playing ? "Betül's playlist" : 'Not playing'}</b>
+              <div className="m-cc-music-btns">
+                <button aria-label="Previous" onClick={() => window.dispatchEvent(new CustomEvent('play-track', { detail: Math.max(0, (song.idx || 0) - 1) }))}>
+                  <svg viewBox="0 0 24 24"><rect x="4" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M19.5 5.6v12.8a.9.9 0 0 1-1.38.76L8.6 12.76a.9.9 0 0 1 0-1.52l9.52-6.4a.9.9 0 0 1 1.38.76z" fill="currentColor" /></svg>
+                </button>
+                <button aria-label={song.playing ? 'Pause' : 'Play'} onClick={() => window.dispatchEvent(new Event('toggle-track'))}>
+                  {song.playing
+                    ? <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.2" height="16" rx="1.2" fill="currentColor" /><rect x="13.8" y="4" width="4.2" height="16" rx="1.2" fill="currentColor" /></svg>
+                    : <svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor" /></svg>}
+                </button>
+                <button aria-label="Next" onClick={() => window.dispatchEvent(new CustomEvent('play-track', { detail: (song.idx || 0) + 1 }))}>
+                  <svg viewBox="0 0 24 24"><rect x="17.4" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M4.5 5.6v12.8a.9.9 0 0 0 1.38.76l9.52-6.4a.9.9 0 0 0 0-1.52L5.88 4.84A.9.9 0 0 0 4.5 5.6z" fill="currentColor" /></svg>
+                </button>
+              </div>
+            </div>
+            <button className={`m-cc-tile m-cc-round${night ? ' on' : ''}`} onClick={() => { setNight((n) => !n); track('mobile/night'); }}>
+              <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" /></svg><span>Night</span>
+            </button>
+            <button className="m-cc-tile m-cc-round" onClick={() => { setCc(false); onSimple(); }}>
+              <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><span>Simple</span>
+            </button>
+            <div className="m-cc-tile m-cc-slider" aria-label="Brightness" style={{ '--fill': `${((dim - 40) / 60) * 100}%` }}>
+              <input type="range" min="40" max="100" value={dim} onChange={(e) => setDim(+e.target.value)} aria-label="Brightness" />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></g></svg>
+            </div>
+            <button className="m-cc-tile m-cc-round" onClick={() => { setCc(false); window.open(personalInfo.resume, '_blank', 'noopener'); }}>
+              <span className="m-cc-cv">CV</span><span>Résumé</span>
+            </button>
+            <button className="m-cc-tile m-cc-round" onClick={() => { setCc(false); showPage('contact'); }}>
+              <svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2.1c1 .3 2 .4 3 .4 5.5 0 10-3.8 10-8.5S17.5 3 12 3z" fill="currentColor" /></svg><span>Message</span>
+            </button>
+            <button className="m-cc-tile m-cc-round" onClick={() => { setCc(false); window.dispatchEvent(new Event('open-terminal')); }}>
+              <span className="m-cc-cv">&gt;_</span><span>Terminal</span>
+            </button>
+          </div>
+          <p className="m-cc-hint">Tap anywhere to close</p>
+        </div>
+      )}
       {noDel && (
         <div className="m-alert-back" onClick={(e) => { e.stopPropagation(); setNoDel(null); }}>
           <div className="m-alert" role="alertdialog" aria-label={`Can't delete ${noDel}`} onClick={(e) => e.stopPropagation()}>

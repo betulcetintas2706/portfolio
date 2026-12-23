@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { contact } from '../../data/portfolioData';
 import { MailIcon, PhoneIcon, MapPinIcon } from '../Icons';
+import ChatContact from '../ChatContact';
+import usePhone from '../../lib/usePhone';
 
-export default function ContactPage() {
+export default function ContactPage({ simple }) {
+  const phone = usePhone();
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const update = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const [pick, setPick] = useState(false);
@@ -33,6 +36,8 @@ export default function ContactPage() {
     try { await navigator.clipboard.writeText(contact.email); } catch { /* ignore */ }
     setEmailCopied(true); setTimeout(() => setEmailCopied(false), 2000);
   };
+
+  if (phone && !simple) return <ChatContact />;
 
   return (
     <div className="page active ct">
