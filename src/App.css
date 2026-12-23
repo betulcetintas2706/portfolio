@@ -4049,3 +4049,9 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .m-lib-mini .m-lib-ic { width: 100%; height: 100%; aspect-ratio: 1 / 1; border-radius: 22%; }
   .m-lib-label { font-size: 12px; letter-spacing: -0.01em; }
 }
+@media (max-width: 768px) {
+  /* time sits in the top right corner of every notification */
+  .m-banner-text, .lock-note-text { flex: 1; min-width: 0; }
+  .m-banner-head, .lock-note-head { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .m-banner-head em, .lock-note-head em { margin-left: auto; flex: none; }
+}
