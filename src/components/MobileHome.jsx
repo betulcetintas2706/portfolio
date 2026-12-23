@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { personalInfo, contact } from '../data/portfolioData';
 import WeatherWidget from './widgets/WeatherWidget';
 import CalendarWidget from './widgets/CalendarWidget';
-import MediaWidget from './widgets/MediaWidget';
+import MediaWidget, { TRACKS } from './widgets/MediaWidget';
 import { track } from '../lib/track';
 import { actions } from '../lib/actions';
 import Greeting from './Greeting';
@@ -171,7 +171,8 @@ export default function MobileHome({ showPage, onSimple }) {
   const [noDel, setNoDel] = useState(null); // app the visitor tried to delete
   // Control Center (pull down from the top right) and a one-time text from Betül
   const [folder, setFolder] = useState(null); // App Library folder that is open
-  const [cc, setCc] = useState(false);
+  const [cc, setCcRaw] = useState(false);
+  const setCc = (v) => { if (v) window.dispatchEvent(new Event('ask-track')); setCcRaw(v); };
   const [night, setNight] = useState(false);
   const [dim, setDim] = useState(100);
   const [song, setSong] = useState({ playing: false, title: '' });
@@ -359,53 +360,85 @@ export default function MobileHome({ showPage, onSimple }) {
           <span className="m-banner-text">
             <span className="m-banner-head"><b>Betül</b><em>now</em></span>
             <span>thanks for stopping by! want my résumé?</span>
+            <small className="m-banner-cta">Tap to open my résumé</small>
           </span>
         </button>
       )}
 
-      {cc && (
-        <div className="m-cc" onClick={() => setCc(false)} role="dialog" aria-label="Control Center">
-          <div className="m-cc-grid" onClick={(e) => e.stopPropagation()}>
-            <div className="m-cc-tile m-cc-music">
-              <small>{song.playing ? 'Now playing' : 'Music'}</small>
-              <b>{song.playing ? "Betül's playlist" : 'Not playing'}</b>
-              <div className="m-cc-music-btns">
-                <button aria-label="Previous" onClick={() => window.dispatchEvent(new CustomEvent('play-track', { detail: Math.max(0, (song.idx || 0) - 1) }))}>
-                  <svg viewBox="0 0 24 24"><rect x="4" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M19.5 5.6v12.8a.9.9 0 0 1-1.38.76L8.6 12.76a.9.9 0 0 1 0-1.52l9.52-6.4a.9.9 0 0 1 1.38.76z" fill="currentColor" /></svg>
+      {cc && (() => {
+        const t = TRACKS[song.idx || 0] || TRACKS[0];
+        const close = () => setCc(false);
+        const setFromY = (e, el) => {
+          const r = el.getBoundingClientRect();
+          const y = (e.touches ? e.touches[0].clientY : e.clientY);
+          const v = Math.round(40 + Math.max(0, Math.min(1, (r.bottom - y) / r.height)) * 60);
+          setDim(v);
+        };
+        return (
+          <div className="m-cc" onClick={close} role="dialog" aria-label="Control Center">
+            <div className="m-cc-grid" onClick={(e) => e.stopPropagation()}>
+              <div className="m-cc-tile m-cc-music">
+                <button className="m-cc-music-info" onClick={() => { close(); open(A.music); }} aria-label="Open the song list">
+                  <img src={`https://i.ytimg.com/vi/${t.id}/hqdefault.jpg`} alt="" />
+                  <span><b>{t.title}</b><small>{song.playing ? t.artist : `${t.artist} · paused`}</small></span>
                 </button>
-                <button aria-label={song.playing ? 'Pause' : 'Play'} onClick={() => window.dispatchEvent(new Event('toggle-track'))}>
-                  {song.playing
-                    ? <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.2" height="16" rx="1.2" fill="currentColor" /><rect x="13.8" y="4" width="4.2" height="16" rx="1.2" fill="currentColor" /></svg>
-                    : <svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor" /></svg>}
-                </button>
-                <button aria-label="Next" onClick={() => window.dispatchEvent(new CustomEvent('play-track', { detail: (song.idx || 0) + 1 }))}>
-                  <svg viewBox="0 0 24 24"><rect x="17.4" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M4.5 5.6v12.8a.9.9 0 0 0 1.38.76l9.52-6.4a.9.9 0 0 0 0-1.52L5.88 4.84A.9.9 0 0 0 4.5 5.6z" fill="currentColor" /></svg>
-                </button>
+                <div className="m-cc-music-btns">
+                  <button aria-label="Previous song" onClick={() => window.dispatchEvent(new CustomEvent('play-track', { detail: ((song.idx || 0) - 1 + TRACKS.length) % TRACKS.length }))}>
+                    <svg viewBox="0 0 24 24"><rect x="4" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M19.5 5.6v12.8a.9.9 0 0 1-1.38.76L8.6 12.76a.9.9 0 0 1 0-1.52l9.52-6.4a.9.9 0 0 1 1.38.76z" fill="currentColor" /></svg>
+                  </button>
+                  <button aria-label={song.playing ? 'Pause' : 'Play'} onClick={() => window.dispatchEvent(new Event('toggle-track'))}>
+                    {song.playing
+                      ? <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.2" height="16" rx="1.2" fill="currentColor" /><rect x="13.8" y="4" width="4.2" height="16" rx="1.2" fill="currentColor" /></svg>
+                      : <svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor" /></svg>}
+                  </button>
+                  <button aria-label="Next song" onClick={() => window.dispatchEvent(new CustomEvent('play-track', { detail: ((song.idx || 0) + 1) % TRACKS.length }))}>
+                    <svg viewBox="0 0 24 24"><rect x="17.4" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M4.5 5.6v12.8a.9.9 0 0 0 1.38.76l9.52-6.4a.9.9 0 0 0 0-1.52L5.88 4.84A.9.9 0 0 0 4.5 5.6z" fill="currentColor" /></svg>
+                  </button>
+                </div>
               </div>
+
+              <button className={`m-cc-tile${night ? ' on' : ''}`} onClick={() => { setNight((n) => !n); track('mobile/night'); }}>
+                <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" /></svg><span>Night</span>
+              </button>
+              <button className="m-cc-tile" onClick={() => { close(); onSimple(); }}>
+                <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><span>Simple</span>
+              </button>
+              <button className="m-cc-tile" onClick={() => { close(); window.open(personalInfo.resume, '_blank', 'noopener'); }}>
+                <span className="m-cc-txt">CV</span><span>Résumé</span>
+              </button>
+              <button className="m-cc-tile" onClick={() => { close(); showPage('contact'); }}>
+                <svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2.1c1 .3 2 .4 3 .4 5.5 0 10-3.8 10-8.5S17.5 3 12 3z" fill="currentColor" /></svg><span>Message</span>
+              </button>
+
+              <div className="m-cc-tile m-cc-slider" role="slider" aria-label="Brightness" aria-valuemin={40} aria-valuemax={100} aria-valuenow={dim}
+                style={{ '--fill': `${((dim - 40) / 60) * 100}%` }}
+                onTouchStart={(e) => setFromY(e, e.currentTarget)} onTouchMove={(e) => setFromY(e, e.currentTarget)}
+                onMouseDown={(e) => setFromY(e, e.currentTarget)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></g></svg>
+              </div>
+              <button className="m-cc-tile" onClick={() => { close(); window.dispatchEvent(new Event('open-terminal')); }}>
+                <span className="m-cc-txt">&gt;_</span><span>Terminal</span>
+              </button>
+              <button className="m-cc-tile" onClick={() => { close(); window.dispatchEvent(new CustomEvent('open-extra', { detail: 'gallery' })); }}>
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="9" cy="10" r="1.8" fill="currentColor" /><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg><span>Gallery</span>
+              </button>
+              <button className="m-cc-tile" onClick={() => { close(); window.dispatchEvent(new CustomEvent('open-extra', { detail: 'cakes' })); }}>
+                <svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M7 10.5v4M5 12.5h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="15.5" cy="11.5" r="1.2" fill="currentColor" /><circle cx="18" cy="14" r="1.2" fill="currentColor" /></svg><span>Play</span>
+              </button>
+              <button className="m-cc-tile" onClick={() => { close(); setLocked(true); }}>
+                <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg><span>Lock</span>
+              </button>
+              <button className="m-cc-tile" onClick={() => { close(); goTo(0); setTimeout(() => setGuide(0), 350); }}>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M9.5 9.3a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="17" r="1.2" fill="currentColor" /></svg><span>Tour</span>
+              </button>
+              <button className="m-cc-tile" onClick={() => { close(); goTo(3); }}>
+                <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="currentColor" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor" /></svg><span>Projects</span>
+              </button>
             </div>
-            <button className={`m-cc-tile m-cc-round${night ? ' on' : ''}`} onClick={() => { setNight((n) => !n); track('mobile/night'); }}>
-              <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" /></svg><span>Night</span>
-            </button>
-            <button className="m-cc-tile m-cc-round" onClick={() => { setCc(false); onSimple(); }}>
-              <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><span>Simple</span>
-            </button>
-            <div className="m-cc-tile m-cc-slider" aria-label="Brightness" style={{ '--fill': `${((dim - 40) / 60) * 100}%` }}>
-              <input type="range" min="40" max="100" value={dim} onChange={(e) => setDim(+e.target.value)} aria-label="Brightness" />
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></g></svg>
-            </div>
-            <button className="m-cc-tile m-cc-round" onClick={() => { setCc(false); window.open(personalInfo.resume, '_blank', 'noopener'); }}>
-              <span className="m-cc-cv">CV</span><span>Résumé</span>
-            </button>
-            <button className="m-cc-tile m-cc-round" onClick={() => { setCc(false); showPage('contact'); }}>
-              <svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2.1c1 .3 2 .4 3 .4 5.5 0 10-3.8 10-8.5S17.5 3 12 3z" fill="currentColor" /></svg><span>Message</span>
-            </button>
-            <button className="m-cc-tile m-cc-round" onClick={() => { setCc(false); window.dispatchEvent(new Event('open-terminal')); }}>
-              <span className="m-cc-cv">&gt;_</span><span>Terminal</span>
-            </button>
+            <p className="m-cc-hint">Tap anywhere to close</p>
           </div>
-          <p className="m-cc-hint">Tap anywhere to close</p>
-        </div>
-      )}
+        );
+      })()}
       {folder && (() => {
         const f = LIB.find((x) => x.key === folder);
         const list = f.list();

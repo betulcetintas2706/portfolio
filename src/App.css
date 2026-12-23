@@ -4013,3 +4013,27 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .m-proj-icon img, .m-proj-icon svg { width: 100%; height: 100%; object-fit: cover; display: block; }
   .m-folder-box .m-label { max-width: 90px; font-size: 11.5px; text-align: center; white-space: normal; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* ===== Control Center v2: even grid, every tile works ===== */
+@media (max-width: 768px) {
+  .m-cc-grid { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 76px; gap: 12px; max-width: 380px; margin: 0 auto; }
+  .m-cc-tile { position: relative; border: none; border-radius: 22px; background: rgba(253,246,240,0.16); color: #fdf6f0; font: 600 11px var(--ios);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0; -webkit-tap-highlight-color: transparent; }
+  .m-cc-tile:active { transform: scale(0.95); }
+  .m-cc-tile.on { background: #fdf6f0; color: #6b1f35; }
+  .m-cc-tile svg { width: 24px; height: 24px; }
+  .m-cc-txt { font: 700 17px 'Space Mono', monospace; line-height: 24px; }
+  .m-cc-music { grid-column: span 2; grid-row: span 2; align-items: stretch; justify-content: space-between; padding: 12px; }
+  .m-cc-music-info { display: flex; gap: 10px; align-items: center; border: none; background: none; color: inherit; padding: 0; text-align: left; min-width: 0; }
+  .m-cc-music-info img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex: none; background: rgba(253,246,240,0.2); }
+  .m-cc-music-info span { display: flex; flex-direction: column; min-width: 0; }
+  .m-cc-music-info b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-cc-music-info small { font-size: 11.5px; font-weight: 500; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-cc-music-btns { display: flex; justify-content: space-around; }
+  .m-cc-music-btns button { border: none; background: none; color: #fdf6f0; padding: 6px; }
+  .m-cc-music-btns svg { width: 24px; height: 24px; }
+  .m-cc-slider { grid-column: span 1; grid-row: span 2; overflow: hidden; justify-content: flex-end; padding-bottom: 14px; touch-action: none; cursor: ns-resize; }
+  .m-cc-slider::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--fill, 100%); background: #fdf6f0; transition: height 0.05s; }
+  .m-cc-slider svg { position: relative; z-index: 1; color: #6b1f35; mix-blend-mode: normal; }
+  .m-banner-cta { color: #8b2942; font-weight: 600; font-size: 12.5px; margin-top: 1px; }
+}
