@@ -9,16 +9,16 @@ import { CaseStudy } from './CaseStudyPage';
 
 // Project explorer: a compact list on the left, one big preview on the right.
 
-const FILTERS = ['All', 'AI', 'Hardware', 'iOS', 'Full Stack', 'Design'];
-const inFilter = (p, f) => f === 'All' || (p.cats || []).includes(f);
+export const FILTERS = ['All', 'AI', 'Hardware', 'iOS', 'Full Stack', 'Design'];
+export const inFilter = (p, f) => f === 'All' || (p.cats || []).includes(f);
 
 const PLAYABLE = { 'Gold Miner (FPGA Game)': 'goldminer', 'Comfy Cakes': 'cakes' };
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, '');
-const name = (t) => t.replace(' (FPGA Game)', '');
+export const name = (t) => t.replace(' (FPGA Game)', '');
 const openGame = (id, view) => window.dispatchEvent(new CustomEvent('open-extra', { detail: { id, view } }));
 const ICON_FOR = { IRIS: 'eye', '49th': 'globe', NanoTrade: 'chip', 'Comfy Cakes': 'chip', 'Gold Miner (FPGA Game)': 'chip', RearView: 'rearview', SideQuest: 'globe', VYBE: 'music' };
 
-function Icon({ p }) {
+export function Icon({ p }) {
   if (p.logo) return <img className="px-logo" src={p.logo} alt="" />;
   const C = projectIconMap[p.icon || ICON_FOR[p.title]] || ChipIcon;
   return <C />;

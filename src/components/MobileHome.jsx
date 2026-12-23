@@ -7,6 +7,8 @@ import { track } from '../lib/track';
 import { actions } from '../lib/actions';
 import Greeting from './Greeting';
 import LockScreen from './LockScreen';
+import { projects } from '../data/portfolioData';
+import { Icon as ProjectIcon, inFilter, name as projName } from './pages/ProjectsPage';
 
 const A = {
   welcome: { label: 'Welcome', img: './icons/Welcome.png', page: 'home' },
@@ -124,12 +126,51 @@ function Tile({ app }) {
   return <img src={app.img} alt="" draggable="false" />;
 }
 
+// App Library: every project is an app, sorted into folders
+const LIB = [
+  { key: 'Featured', label: 'Selected Work', list: () => projects.filter((p) => p.featured) },
+  { key: 'AI', label: 'AI', list: () => projects.filter((p) => inFilter(p, 'AI')) },
+  { key: 'Hardware', label: 'Hardware', list: () => projects.filter((p) => inFilter(p, 'Hardware')) },
+  { key: 'iOS', label: 'iOS', list: () => projects.filter((p) => inFilter(p, 'iOS')) },
+  { key: 'Full Stack', label: 'Full Stack', list: () => projects.filter((p) => inFilter(p, 'Full Stack')) },
+  { key: 'Design', label: 'Design & Community', list: () => projects.filter((p) => inFilter(p, 'Design') || !(p.cats || []).length) },
+];
+
+function AppLibrary({ onOpenFolder }) {
+  return (
+    <>
+      <div className="m-lib-search" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+        App Library
+        <span>{projects.length} projects</span>
+      </div>
+      {LIB.map((f) => {
+        const list = f.list();
+        const big = list.slice(0, 3);
+        const rest = list.slice(3, 7);
+        return (
+          <button key={f.key} className="m-w m-w-2x2 m-lib-folder" onClick={() => onOpenFolder(f.key)} aria-label={`${f.label}, ${list.length} projects`}>
+            <span className="m-lib-grid">
+              {big.map((p) => <span key={p.title} className="m-lib-ic"><ProjectIcon p={p} /></span>)}
+              {rest.length > 0 && (
+                <span className="m-lib-mini">{rest.map((p) => <span key={p.title} className="m-lib-ic"><ProjectIcon p={p} /></span>)}</span>
+              )}
+            </span>
+            <span className="m-lib-label">{f.label}</span>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
 export default function MobileHome({ showPage, onSimple }) {
   const [page, setPage] = useState(0);
   const [locked, setLockedRaw] = useState(() => !unlockedThisVisit); // each visit starts on the lock screen
   const setLocked = (v) => { if (!v) unlockedThisVisit = true; setLockedRaw(v); };
   const [noDel, setNoDel] = useState(null); // app the visitor tried to delete
   // Control Center (pull down from the top right) and a one-time text from Betül
+  const [folder, setFolder] = useState(null); // App Library folder that is open
   const [cc, setCc] = useState(false);
   const [night, setNight] = useState(false);
   const [dim, setDim] = useState(100);
@@ -269,7 +310,7 @@ export default function MobileHome({ showPage, onSimple }) {
       {locked && <LockScreen onUnlock={() => setLocked(false)} onSimple={() => { setLocked(false); onSimple(); }} />}
       {guide !== null && (() => {
         const steps = [
-          { k: 'swipe', title: 'Swipe left', text: 'There are 3 screens: Home, Work and Fun. Swipe left to see the others.' },
+          { k: 'swipe', title: 'Swipe left', text: 'There are 4 screens: Home, Work, Fun and an App Library where every project is its own app.' },
           { k: 'tap', title: 'Tap to open', text: 'Every app and widget opens something. Try the coffee cup: it reads your fortune.' },
           { k: 'hold', title: 'Hold an app', text: 'Press and hold any app for a little surprise.' },
           { k: 'cc', title: 'Control Center', text: 'Pull down from the top right corner, or tap the little handle, for Night mode, music and more.' },
@@ -365,6 +406,23 @@ export default function MobileHome({ showPage, onSimple }) {
           <p className="m-cc-hint">Tap anywhere to close</p>
         </div>
       )}
+      {folder && (() => {
+        const f = LIB.find((x) => x.key === folder);
+        const list = f.list();
+        return (
+          <div className="m-folder" onClick={() => setFolder(null)} role="dialog" aria-label={f.label}>
+            <h3>{f.label}</h3>
+            <div className="m-folder-box" onClick={(e) => e.stopPropagation()}>
+              {list.map((p) => (
+                <button key={p.title} className="m-app" onClick={() => { setFolder(null); track(`project/${p.title}`); actions.project(p.title); }}>
+                  <span className="m-icon m-proj-icon"><ProjectIcon p={p} /></span>
+                  <span className="m-label">{projName(p.title)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
       {noDel && (
         <div className="m-alert-back" onClick={(e) => { e.stopPropagation(); setNoDel(null); }}>
           <div className="m-alert" role="alertdialog" aria-label={`Can't delete ${noDel}`} onClick={(e) => e.stopPropagation()}>
@@ -488,10 +546,16 @@ export default function MobileHome({ showPage, onSimple }) {
             </button>
           </div>
         </section>
+        {/* Screen 4: App Library, every project as an app */}
+        <section className="m-page" aria-label="App Library">
+          <div className="m-grid m-lib">
+            <AppLibrary onOpenFolder={(k) => { setFolder(k); track(`mobile/library-${k}`); }} />
+          </div>
+        </section>
       </div>
 
       <div className="m-dots" role="tablist" aria-label="Home screens">
-        {[0, 1, 2].map((p) => (
+        {[0, 1, 2, 3].map((p) => (
           <button key={p} className={p === page ? 'on' : ''} onClick={() => goTo(p)} aria-label={`Screen ${p + 1}`} />
         ))}
         <button className="m-search-pill" onClick={() => window.dispatchEvent(new CustomEvent('open-launcher', { detail: '' }))}>⌕ Search</button>
