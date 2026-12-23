@@ -4037,3 +4037,15 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .m-cc-slider svg { position: relative; z-index: 1; color: #6b1f35; mix-blend-mode: normal; }
   .m-banner-cta { color: #8b2942; font-weight: 600; font-size: 12.5px; margin-top: 1px; }
 }
+@media (max-width: 768px) {
+  .m-pages.peek .m-page { animation: none; }
+  .m-guide-library .m-guide-ring { border-radius: 26px; }
+  /* App Library: square icons, neat folders */
+  .m-lib-folder { padding: 11px 11px 8px; gap: 5px; background: rgba(253,246,240,0.13); }
+  .m-lib-grid { gap: 8px; place-items: center; }
+  .m-lib-grid > .m-lib-ic, .m-lib-mini { height: 100%; width: auto; aspect-ratio: 1 / 1; max-width: 100%; }
+  .m-lib-ic { border-radius: 22%; }
+  .m-lib-mini { gap: 3px; padding: 0; align-content: center; }
+  .m-lib-mini .m-lib-ic { width: 100%; height: 100%; aspect-ratio: 1 / 1; border-radius: 22%; }
+  .m-lib-label { font-size: 12px; letter-spacing: -0.01em; }
+}

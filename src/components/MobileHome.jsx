@@ -207,12 +207,12 @@ export default function MobileHome({ showPage, onSimple }) {
   const [ringRect, setRingRect] = useState(null);
   useEffect(() => {
     setRingRect(null);
-    const SEL = { 1: '.m-fortune', 2: '.m-page .m-app[aria-label="About"] .m-icon', 3: '.m-cc-handle', 4: '.m-dock .m-app[aria-label="Contact"] .m-icon', 5: '.m-dock' };
+    const SEL = { 1: '.m-fortune', 2: '.m-lib-folder', 3: '.m-page .m-app[aria-label="About"] .m-icon', 4: '.m-cc-handle', 5: '.m-dock .m-app[aria-label="Contact"] .m-icon', 6: '.m-dock' };
     if (!SEL[guide]) return undefined;
     const t = setTimeout(() => {
       const el = document.querySelector(SEL[guide]);
       if (el) { const r = el.getBoundingClientRect(); setRingRect({ left: r.left, top: r.top, width: r.width, height: r.height }); }
-    }, 450);
+    }, 700);
     return () => clearTimeout(t);
   }, [guide]);
   const endGuide = (how) => {
@@ -313,6 +313,7 @@ export default function MobileHome({ showPage, onSimple }) {
         const steps = [
           { k: 'swipe', title: 'Swipe left', text: 'There are 4 screens: Home, Work, Fun and an App Library where every project is its own app.' },
           { k: 'tap', title: 'Tap to open', text: 'Every app and widget opens something. Try the coffee cup: it reads your fortune.' },
+          { k: 'library', title: 'App Library', text: 'Every project is its own app here, sorted into folders. Tap a folder, then a project.' },
           { k: 'hold', title: 'Hold an app', text: 'Press and hold any app for a little surprise.' },
           { k: 'cc', title: 'Control Center', text: 'Pull down from the top right corner, or tap the little handle, for Night mode, music and more.' },
           { k: 'chat', title: 'Text me', text: 'Contact opens like iMessage. Say hi and I will write back.' },
@@ -323,9 +324,9 @@ export default function MobileHome({ showPage, onSimple }) {
         return (
           <div className={`m-guide m-guide-${st.k}`} role="dialog" aria-label="Quick guide">
             {st.k === 'swipe' && <div className="m-guide-hand" aria-hidden="true"><i /><svg viewBox="0 0 48 48"><path d="M20 44c-3-4-9-10-9-14 0-2 2-3 4-2l4 3V10a3 3 0 0 1 6 0v12l1-.2a3 3 0 0 1 4 1.5 3 3 0 0 1 4 1.5 3 3 0 0 1 4 2V36c0 4-2 8-4 8H20z" fill="#fdf6f0" stroke="#3a0e1c" strokeWidth="2" strokeLinejoin="round" /></svg></div>}
-            {['tap', 'hold', 'cc', 'chat', 'dock'].includes(st.k) && ringRect && (() => {
+            {['tap', 'library', 'hold', 'cc', 'chat', 'dock'].includes(st.k) && ringRect && (() => {
               const r = ringRect;
-              const pad = st.k === 'dock' ? 4 : st.k === 'tap' ? 5 : 6;
+              const pad = st.k === 'dock' ? 4 : (st.k === 'tap' || st.k === 'library') ? 5 : 6;
               const round = st.k === 'chat';
               return <div className={`m-guide-ring${st.k === 'dock' ? ' is-dock' : ''}`} aria-hidden="true"
                 style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2, borderRadius: round ? 20 : undefined }} />;
@@ -341,7 +342,8 @@ export default function MobileHome({ showPage, onSimple }) {
                 <button className="m-guide-next" onClick={() => {
                   if (last) { endGuide('done'); goTo(0); return; }
                   if (guide === 0) goTo(1);
-                  if (guide === 1) goTo(0);
+                  if (guide === 1) goTo(3);
+                  if (guide === 2) goTo(0);
                   setGuide(guide + 1);
                 }}>{last ? 'Got it' : 'Next'}</button>
               </div>
@@ -466,7 +468,7 @@ export default function MobileHome({ showPage, onSimple }) {
         </div>
       )}
       {wiggle && <button className="m-done" onClick={() => { longPressed.current = false; setWiggle(false); }}>Done</button>}
-      <div className={`m-pages${guide === 0 ? ' peek' : ''}`} ref={pagesRef} onScroll={onScroll} style={{ '--m-scale': scale }}>
+      <div className="m-pages" ref={pagesRef} onScroll={onScroll} style={{ '--m-scale': scale }}>
         {/* Screen 1: Home */}
         <section className="m-page" aria-label="Home">
           <div className="m-grid">
