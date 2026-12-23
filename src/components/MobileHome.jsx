@@ -191,8 +191,13 @@ export default function MobileHome({ showPage, onSimple }) {
     return () => clearTimeout(t);
   }, [locked]);
   useEffect(() => {
-    if (!banner) return undefined;
-    const t = setTimeout(() => setBanner(false), 9000);
+    if (banner !== true) return undefined;
+    const t = setTimeout(() => setBanner('leaving'), 6000);
+    return () => clearTimeout(t);
+  }, [banner]);
+  useEffect(() => {
+    if (banner !== 'leaving') return undefined;
+    const t = setTimeout(() => setBanner(false), 450);
     return () => clearTimeout(t);
   }, [banner]);
   const ccTouchStart = (e) => {
@@ -209,7 +214,7 @@ export default function MobileHome({ showPage, onSimple }) {
   const [ringRect, setRingRect] = useState(null);
   useEffect(() => {
     setRingRect(null);
-    const SEL = { 1: '.m-fortune', 2: '.m-lib-folder', 3: '.m-page .m-app[aria-label="About"] .m-icon', 4: '.m-cc-handle', 5: '.m-dock .m-app[aria-label="Contact"] .m-icon', 6: '.m-dock' };
+    const SEL = { 1: '.m-fortune', 2: '.m-lib-folder', 3: '.m-page .m-app[aria-label="About"] .m-icon', 4: '.m-cc-handle', 5: '.m-search-pill', 6: '.m-dock .m-app[aria-label="Contact"] .m-icon', 7: '.m-dock' };
     if (!SEL[guide]) return undefined;
     const t = setTimeout(() => {
       const el = document.querySelector(SEL[guide]);
@@ -318,6 +323,7 @@ export default function MobileHome({ showPage, onSimple }) {
           { k: 'library', title: 'App Library', text: 'Every project is its own app here, sorted into folders. Tap a folder, then a project.' },
           { k: 'hold', title: 'Hold an app', text: 'Press and hold any app for a little surprise.' },
           { k: 'cc', title: 'Control Center', text: 'Pull down from the top right corner, or tap the little handle, for Night mode, music and more.' },
+          { k: 'search', title: 'Search', text: 'Find any project, skill or page. Try typing "AI" or "Verilog".' },
           { k: 'chat', title: 'Text me', text: 'Contact opens like iMessage. Say hi and I will write back.' },
           { k: 'dock', title: 'The dock', text: 'Projects, Experience, Résumé and Contact are always down here. Enjoy!' },
         ];
@@ -326,12 +332,13 @@ export default function MobileHome({ showPage, onSimple }) {
         return (
           <div className={`m-guide m-guide-${st.k}`} role="dialog" aria-label="Quick guide">
             {st.k === 'swipe' && <div className="m-guide-hand" aria-hidden="true"><i /><svg viewBox="0 0 48 48"><path d="M20 44c-3-4-9-10-9-14 0-2 2-3 4-2l4 3V10a3 3 0 0 1 6 0v12l1-.2a3 3 0 0 1 4 1.5 3 3 0 0 1 4 1.5 3 3 0 0 1 4 2V36c0 4-2 8-4 8H20z" fill="#fdf6f0" stroke="#3a0e1c" strokeWidth="2" strokeLinejoin="round" /></svg></div>}
-            {['tap', 'library', 'hold', 'cc', 'chat', 'dock'].includes(st.k) && ringRect && (() => {
+            {['tap', 'library', 'hold', 'cc', 'search', 'chat', 'dock'].includes(st.k) && ringRect && (() => {
               const r = ringRect;
               const pad = st.k === 'dock' ? 4 : (st.k === 'tap' || st.k === 'library') ? 5 : 6;
               const round = st.k === 'chat';
+              const pill = st.k === 'search';
               return <div className={`m-guide-ring${st.k === 'dock' ? ' is-dock' : ''}`} aria-hidden="true"
-                style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2, borderRadius: round ? 20 : undefined }} />;
+                style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2, borderRadius: pill ? 999 : round ? 20 : undefined }} />;
             })()}
             <div className="m-guide-card" style={ringRect ? (ringRect.top + ringRect.height / 2 > window.innerHeight / 2
                 ? { top: 'auto', bottom: window.innerHeight - ringRect.top + 22 }
@@ -357,7 +364,7 @@ export default function MobileHome({ showPage, onSimple }) {
       {dim < 100 && <div className="m-dimmer" style={{ opacity: (100 - dim) / 140 }} aria-hidden="true" />}
 
       {banner && (
-        <div className="m-banner" role="button" tabIndex={0} onClick={() => { setBanner(false); track('mobile/banner-tap'); window.open(personalInfo.resume, '_blank', 'noopener'); }}
+        <div className={`m-banner${banner === 'leaving' ? ' leaving' : ''}`} role="button" tabIndex={0} onClick={() => { setBanner(false); track('mobile/banner-tap'); window.open(personalInfo.resume, '_blank', 'noopener'); }}
           onTouchStart={(e) => { e.currentTarget.dataset.y = e.touches[0].clientY; e.currentTarget.dataset.x = e.touches[0].clientX; }}
           onTouchMove={(e) => { const t = e.touches[0]; if (t.clientY - e.currentTarget.dataset.y < -25 || Math.abs(t.clientX - e.currentTarget.dataset.x) > 70) setBanner(false); }}>
           <img src={personalInfo.photo} alt="" />

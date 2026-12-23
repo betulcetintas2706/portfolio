@@ -4113,3 +4113,7 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .sp-none, .sp-foot { text-align: center; color: rgba(253,246,240,0.65); font-size: 13px; margin: 24px 0; }
 }
 @media (max-width: 768px) { .sp-cancel { flex: none; } .sp-input { min-width: 0; } }
+@media (max-width: 768px) {
+  .m-banner.leaving { animation: bannerOut 0.45s ease-in both; }
+  @keyframes bannerOut { to { transform: translateY(-150%); opacity: 0.4; } }
+}
