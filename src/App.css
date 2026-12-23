@@ -4055,3 +4055,10 @@ a.menubar-item { color: rgba(253, 246, 240, 0.9); text-decoration: none; }
   .m-banner-head, .lock-note-head { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 8px; }
   .m-banner-head em, .lock-note-head em { margin-left: auto; flex: none; }
 }
+@media (max-width: 768px) {
+  .m-banner { cursor: pointer; }
+  .m-banner-x { flex: none; align-self: center; width: 28px; height: 28px; border-radius: 50%; border: none; padding: 0; margin-left: 2px;
+    display: flex; align-items: center; justify-content: center; background: rgba(120,100,95,0.16); color: #5a4a48; }
+  .m-banner-x svg { width: 11px; height: 11px; }
+}
+@media (max-width: 768px) { .m-banner { background: #fbf7f3; } }

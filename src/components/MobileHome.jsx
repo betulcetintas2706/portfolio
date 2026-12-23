@@ -223,7 +223,7 @@ export default function MobileHome({ showPage, onSimple }) {
   useEffect(() => {
     if (!locked && guide === null && guideWanted() && !window.__guideShown) {
       window.__guideShown = true;
-      const t = setTimeout(() => setGuide(0), 500);
+      const t = setTimeout(() => setGuide(0), 0);
       return () => clearTimeout(t);
     }
     return undefined;
@@ -355,16 +355,19 @@ export default function MobileHome({ showPage, onSimple }) {
       {dim < 100 && <div className="m-dimmer" style={{ opacity: (100 - dim) / 140 }} aria-hidden="true" />}
 
       {banner && (
-        <button className="m-banner" onClick={() => { setBanner(false); track('mobile/banner-tap'); window.open(personalInfo.resume, '_blank', 'noopener'); }}
-          onTouchStart={(e) => { e.currentTarget.dataset.y = e.touches[0].clientY; }}
-          onTouchMove={(e) => { if (e.touches[0].clientY - e.currentTarget.dataset.y < -25) setBanner(false); }}>
+        <div className="m-banner" role="button" tabIndex={0} onClick={() => { setBanner(false); track('mobile/banner-tap'); window.open(personalInfo.resume, '_blank', 'noopener'); }}
+          onTouchStart={(e) => { e.currentTarget.dataset.y = e.touches[0].clientY; e.currentTarget.dataset.x = e.touches[0].clientX; }}
+          onTouchMove={(e) => { const t = e.touches[0]; if (t.clientY - e.currentTarget.dataset.y < -25 || Math.abs(t.clientX - e.currentTarget.dataset.x) > 70) setBanner(false); }}>
           <img src={personalInfo.photo} alt="" />
           <span className="m-banner-text">
             <span className="m-banner-head"><b>Betül</b><em>now</em></span>
             <span>thanks for stopping by! want my résumé?</span>
             <small className="m-banner-cta">Tap to open my résumé</small>
           </span>
-        </button>
+          <button className="m-banner-x" aria-label="Dismiss" onClick={(e) => { e.stopPropagation(); setBanner(false); track('mobile/banner-dismiss'); }}>
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
       )}
 
       {cc && (() => {
