@@ -219,7 +219,8 @@ export const projects = [
     desc: "I redesigned sleepyeasyclean.ca, the Canadian website for the Sleepy Easy Clean cleaning brand, in WordPress with Elementor. I matched the look of the main global brand site while keeping the Canadian products and pages: Easy Clean towels, baby and personal care, sustainability, a blog, distributors, and a call to action for stores that want to carry Sleepy. I run the site as part of leading Sleepy Easy Clean in Canada.",
     tags: ["WordPress", "Elementor", "Web Design", "Branding"],
     award: "Live website",
-    logo: "./logos/sleepy.svg",
+    image: "./sleepy/preview.jpg",
+    logo: "./sleepy/icon.png",
   },
   {
     title: "UNUHR",
