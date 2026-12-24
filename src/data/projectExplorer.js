@@ -20,6 +20,12 @@ export const explorer = {
     headline: 'Before athletes become patients.',
     points: ['Next.js landing page with WebGL and scroll storytelling', 'Waitlist with a referral system', 'SwiftUI app for coaches, athletes and clinics'],
   },
+  'Sleepy Easy Clean': {
+    kicker: 'Web · Design', sub: 'Brand website',
+    summary: 'The Canadian website for the Sleepy Easy Clean cleaning brand, redesigned in WordPress.',
+    headline: 'A cleaner site for a cleaning brand.',
+    points: ['WordPress and Elementor redesign', 'Matches the global Sleepy brand, keeps the Canadian products', 'Call to action for stores that want to carry Sleepy'],
+  },
   UNUHR: {
     kicker: 'Full stack · Health', sub: 'Health job matching',
     summary: 'A mobile app that matches health workers with healthcare employers.',

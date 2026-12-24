@@ -126,7 +126,7 @@ export const experiences = [
     company: "Eruslu Sağlık Ürünleri · Toronto, ON",
     desc: "Leading distribution and operations in Canada for the Sleepy Easy Clean household cleaning brand, including building and running the Sleepy Easy Clean website.",
     tags: ["Operations", "Business Development", "Web"],
-    links: [{ label: "sleepyeasyclean.ca", url: "https://sleepyeasyclean.ca/" }],
+    links: [{ label: "sleepyeasyclean.ca", url: "https://sleepyeasyclean.ca/" }, { label: "Website project", project: "Sleepy Easy Clean" }],
   },
   {
     role: "Judge",
@@ -211,6 +211,15 @@ export const projects = [
     image: "./praevo/preview.jpg",
     logo: "./praevo/icon.png",
     icon: "chip",
+  },
+  {
+    title: "Sleepy Easy Clean",
+    cats: ["Design"],
+    links: [{ label: "sleepyeasyclean.ca", url: "https://sleepyeasyclean.ca/" }],
+    desc: "I redesigned sleepyeasyclean.ca, the Canadian website for the Sleepy Easy Clean cleaning brand, in WordPress with Elementor. I matched the look of the main global brand site while keeping the Canadian products and pages: Easy Clean towels, baby and personal care, sustainability, a blog, distributors, and a call to action for stores that want to carry Sleepy. I run the site as part of leading Sleepy Easy Clean in Canada.",
+    tags: ["WordPress", "Elementor", "Web Design", "Branding"],
+    award: "Live website",
+    logo: "./logos/sleepy.svg",
   },
   {
     title: "UNUHR",
@@ -374,7 +383,7 @@ export const skills = {
   categories: [
     {
       id: "web", title: "Web",
-      chips: ["HTML5", "CSS3", "Responsive Design", "React", "Next.js", "Vite", "Tailwind CSS", "WebGL", "WordPress", "Canvas API", "Web Audio API", "GitHub Pages", "Accessibility (ARIA)"],
+      chips: ["HTML5", "CSS3", "Responsive Design", "React", "Next.js", "Vite", "Tailwind CSS", "WebGL", "WordPress", "Elementor", "Canvas API", "Web Audio API", "GitHub Pages", "Accessibility (ARIA)"],
     },
     {
       id: "platforms", title: "Platforms & iOS",
